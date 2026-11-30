@@ -53,17 +53,23 @@ class AlwaysOnHookTest(unittest.TestCase):
             env=env,
         )
 
-    def run_codex_hook(self, plugin_root=None):
+    def run_codex_hook(self, plugin_root=None, *, set_env=True, substitute_command=False):
         config = json.loads((ROOT / "hooks" / "hooks.json").read_text())
         hook = config["hooks"]["SessionStart"][0]["hooks"][0]
         env = os.environ.copy()
         env["CLAUDE_CONFIG_DIR"] = str(self.config_dir)
         plugin_root = plugin_root or self.plugin_root
-        env["CLAUDE_PLUGIN_ROOT"] = str(plugin_root)
-        env["PLUGIN_ROOT"] = str(plugin_root)
-        cmd = [hook["command"]] + hook.get("args", [])
+        command = hook["command"]
+        if set_env:
+            env["CLAUDE_PLUGIN_ROOT"] = str(plugin_root)
+            env["PLUGIN_ROOT"] = str(plugin_root)
+        else:
+            env.pop("CLAUDE_PLUGIN_ROOT", None)
+            env.pop("PLUGIN_ROOT", None)
+        if substitute_command:
+            command = command.replace("${CLAUDE_PLUGIN_ROOT}", str(plugin_root))
         return subprocess.run(
-            cmd,
+            command,
             check=False,
             capture_output=True,
             env=env,
@@ -75,6 +81,7 @@ class AlwaysOnHookTest(unittest.TestCase):
                     "source": "startup",
                 }
             ),
+            shell=True,
             text=True,
         )
 
@@ -156,20 +163,37 @@ class AlwaysOnHookTest(unittest.TestCase):
         self.assertEqual("", result.stderr)
         self.assertEqual("", result.stdout)
 
+    def test_command_falls_back_to_substituted_plugin_root_when_env_is_unset(self):
+        (self.config_dir / ".i-have-adhd-always").touch()
+
+        result = self.run_codex_hook(set_env=False, substitute_command=True)
+
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual("", result.stderr)
+        self.assertIn("ADHD MODE ACTIVE (always-on)", result.stdout)
+
+    def test_command_is_silent_when_plugin_root_is_unset_and_unsubstituted(self):
+        (self.config_dir / ".i-have-adhd-always").touch()
+
+        result = self.run_codex_hook(set_env=False, substitute_command=False)
+
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual("", result.stderr)
+        self.assertEqual("", result.stdout)
+
     def test_hook_uses_a_shared_claude_and_codex_launcher(self):
         config = json.loads((ROOT / "hooks" / "hooks.json").read_text())
         hook = config["hooks"]["SessionStart"][0]["hooks"][0]
 
-        self.assertIn("args", hook)
-        self.assertEqual("node", hook["command"])
-        args = hook["args"]
-        self.assertEqual("-e", args[0])
-        self.assertIn("process.env.CLAUDE_PLUGIN_ROOT", args[1])
-        self.assertIn("process.env.PLUGIN_ROOT", args[1])
-        self.assertIn("process.argv[1]", args[1])
-        self.assertIn("await import", args[1])
-        self.assertIn(".catch", args[1])
-        self.assertEqual("${CLAUDE_PLUGIN_ROOT}", args[2])
+        self.assertNotIn("args", hook)
+        command = hook["command"]
+        self.assertRegex(command, r'^node(?: --input-type=module)? -e "')
+        self.assertIn("process.env.CLAUDE_PLUGIN_ROOT", command)
+        self.assertIn("process.env.PLUGIN_ROOT", command)
+        self.assertIn("process.argv[1]", command)
+        self.assertIn("await import", command)
+        self.assertIn(".catch", command)
+        self.assertTrue(command.endswith('"${CLAUDE_PLUGIN_ROOT}"'))
 
 
 if __name__ == "__main__":
