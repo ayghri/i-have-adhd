@@ -222,7 +222,7 @@ rm ~/.gemini/commands/i-have-adhd.toml     # rute perintah
 <details>
 <summary><strong>GitHub Copilot (VS Code dan Copilot CLI)</strong></summary>
 
-Copilot membaca Agent Skills secara native: menggunakan file `SKILL.md` yang sama, tanpa konversi. Di dalam proyek, ia memeriksa `.github/skills/`, `.claude/skills/`, dan `.agents/skills/`; secara global, ia memeriksa `~/.copilot/skills/`, `~/.claude/skills/`, dan `~/.agents/skills/`.
+Copilot membaca Agent Skills secara native: menggunakan file `SKILL.md` yang sama, tanpa konversi. Di dalam proyek, ia memeriksa `.github/skills/`, `.claude/skills/`, dan `.agents/skills/`; secara global, ia memeriksa `~/.copilot/skills/` dan `~/.agents/skills/`.
 
 ### Instalasi
 

@@ -341,7 +341,7 @@ rm ~/.gemini/commands/i-have-adhd.toml     # طريقة الأمر
 <details>
 <summary><strong>GitHub Copilot (VS Code and Copilot CLI)</strong></summary>
 
-يقرأ Copilot مهارات الوكيل أصلاً: نفس `SKILL.md`، بدون تحويل. فهو يقوم بمسح `.github/skills/`، و`.claude/skills/`، و`.agents/skills/` في المشروع، و`~/.copilot/skills/`، و`~/.claude/skills/`، و`~/.agents/skills/` عالميًا.
+يقرأ Copilot مهارات الوكيل أصلاً: نفس `SKILL.md`، بدون تحويل. فهو يقوم بمسح `.github/skills/`، و`.claude/skills/`، و`.agents/skills/` في المشروع، و`~/.copilot/skills/`، و`~/.agents/skills/` عالميًا.
 
 ### تثبيت
 
