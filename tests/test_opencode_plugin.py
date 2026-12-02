@@ -94,6 +94,18 @@ class OpenCodePluginTest(unittest.TestCase):
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertIn("Fixture body, fence never closed.", result.stdout)
 
+    def test_strips_frontmatter_after_a_utf8_bom(self):
+        (self.plugin_root / "skills" / "i-have-adhd" / "SKILL.md").write_bytes(
+            b"\xef\xbb\xbf---\nname: fixture\n---\nFixture body.\n"
+        )
+        self.opt_in()
+        for mode in INJECTION_MODES:
+            with self.subTest(mode=mode):
+                result = self.run_plugin(mode)
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertNotIn("name: fixture", result.stdout)
+                self.assertIn("for good.\n\nFixture body.", result.stdout)
+
     def test_both_apis_share_the_same_injected_text(self):
         self.opt_in()
         v2 = self.run_plugin("context").stdout

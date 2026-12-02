@@ -69,7 +69,8 @@ function loadRules(): string {
   let content: string;
 
   try {
-    content = readFileSync(SKILL_PATH, "utf8");
+    // A UTF-8 byte order mark would hide the frontmatter from stripFrontmatter.
+    content = readFileSync(SKILL_PATH, "utf8").replace(/^\uFEFF/, "");
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     throw new Error(

@@ -27,6 +27,7 @@ try {
   // Strip a leading YAML frontmatter block (--- ... --- at the very top of file).
   const body = fs
     .readFileSync(skillPath, "utf8")
+    .replace(/^\uFEFF/, "") // a UTF-8 byte order mark would hide the frontmatter
     .replace(
       /^---[^\S\r\n]*\r?\n[\s\S]*?\r?\n---[^\S\r\n]*(?:\r?\n|$)/,
       "",
