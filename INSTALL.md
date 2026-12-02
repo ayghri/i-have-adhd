@@ -423,7 +423,7 @@ rm ~/.copilot/.i-have-adhd-always
 
 ### Skill-only install
 
-Copilot also reads Agent Skills natively: the same `SKILL.md`, no conversion. It scans `.github/skills/`, `.claude/skills/`, and `.agents/skills/` in the project, and `~/.copilot/skills/`, `~/.claude/skills/`, and `~/.agents/skills/` globally.
+Copilot also reads Agent Skills natively: the same `SKILL.md`, no conversion. It scans `.github/skills/`, `.claude/skills/`, and `.agents/skills/` in the project, and `~/.copilot/skills/` and `~/.agents/skills/` globally.
 
 ```bash
 npx skills add ayghri/i-have-adhd -a github-copilot        # this project
