@@ -2,6 +2,8 @@
 
 The harness compares response quality, not just length. Cases live in `cases.jsonl`; the scoring contract lives in `rubric.md`.
 
+The evaluation scripts require Python 3.10 or newer. Check `python3 --version` before running the commands below. If `python3` points to an older version, use a newer interpreter explicitly, for example `uv run --python 3.10 python scripts/run_evals.py validate`.
+
 ## Validate and plan
 
 ```bash
@@ -37,6 +39,8 @@ Both example runners isolate the call from the operator's own agent configuratio
 Isolation also drops the operator's saved model and effort settings, so the claude runner pins `--model` explicitly. Keep a pin when editing the runner: without one, the eval silently runs whatever the operator (or the CLI release) defaults to; the model would vary between operators and over time, and per-token cost varies with it. The pinned model is part of the result: record it with published numbers, as below.
 
 Runs are resumable: rerun the same command after a provider failure and completed `(case, trial, condition, runner)` rows are skipped. Each incomplete call is retried twice by default, and the final provider error is preserved.
+
+New results record the runner's explicit `--model` or `-m` value when present. Use a new output file when changing a pinned model or when older rows lack the model metadata needed to verify the match. Unpinned runs cannot verify model identity on resume.
 
 ## Measure
 
