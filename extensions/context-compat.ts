@@ -5,13 +5,17 @@ export type ContextMessageMarker = Readonly<{
 }>;
 
 type CompatibleSessionManager = {
-  buildSessionContext?: () => { messages: readonly ContextMessageMarker[] };
-  buildContextEntries?: () => readonly ContextMessageMarker[];
+  buildSessionContext?: () =>
+    | { messages: readonly ContextMessageMarker[] }
+    | Promise<{ messages: readonly ContextMessageMarker[] }>;
+  buildContextEntries?: () =>
+    | readonly ContextMessageMarker[]
+    | Promise<readonly ContextMessageMarker[]>;
 };
 
-export function contextMessages(
+export async function contextMessages(
   sessionManager: unknown,
-): readonly ContextMessageMarker[] {
+): Promise<readonly ContextMessageMarker[]> {
   // Context inspection is advisory. If a runtime changes its session-manager
   // API or temporarily cannot build context, report "not present" so the
   // caller can safely re-inject the rules instead of breaking session startup.
@@ -23,12 +27,12 @@ export function contextMessages(
 
   try {
     if (typeof compatible.buildSessionContext === "function") {
-      const messages = compatible.buildSessionContext().messages;
+      const messages = (await compatible.buildSessionContext()).messages;
       return Array.isArray(messages) ? messages : [];
     }
 
     if (typeof compatible.buildContextEntries === "function") {
-      const entries = compatible.buildContextEntries();
+      const entries = await compatible.buildContextEntries();
       return Array.isArray(entries) ? entries : [];
     }
   } catch {
