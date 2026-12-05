@@ -21,7 +21,9 @@ skill_path="$script_dir/../skills/i-have-adhd/SKILL.md"
 # Strip a leading YAML frontmatter block (--- ... --- at the very top of file).
 # An unterminated fence is not frontmatter, so the whole file is kept unless the
 # closing delimiter exists (two passes; matches the Node and PowerShell hooks).
-body=$(awk '
+# A leading UTF-8 byte order mark is dropped first; LC_ALL=C matches it as bytes.
+body=$(LC_ALL=C awk '
+  FNR == 1 { sub(/^\357\273\277/, "") }
   NR == FNR {
     if (NR == 1 && $0 ~ /^---[[:space:]]*$/) { in_fm = 1; next }
     if (in_fm && $0 ~ /^---[[:space:]]*$/)   { in_fm = 0; closed = 1 }
