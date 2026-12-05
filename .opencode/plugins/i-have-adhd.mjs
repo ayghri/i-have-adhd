@@ -35,6 +35,7 @@ const flagPath = path.join(
 function rulesetBody() {
   return fs
     .readFileSync(skillPath, 'utf8')
+    .replace(/^\uFEFF/, '') // a UTF-8 byte order mark would hide the frontmatter
     .replace(/^---[^\S\r\n]*\r?\n[\s\S]*?\r?\n---[^\S\r\n]*(?:\r?\n|$)/, '')
     .replace(/(?:\r?\n)+$/, '');
 }

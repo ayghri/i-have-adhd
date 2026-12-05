@@ -140,6 +140,29 @@ class AlwaysOnHookTest(unittest.TestCase):
 
         self.assertEqual(1, len(set(outputs.values())))
 
+    def test_runtimes_strip_frontmatter_after_a_utf8_bom(self):
+        # Some Windows editors save UTF-8 with a byte order mark. The BOM must
+        # not hide the frontmatter or leak into the injected text.
+        skill_path = self.plugin_root / "skills" / "i-have-adhd" / "SKILL.md"
+        skill_path.write_bytes(b"\xef\xbb\xbf---\nname: fixture\n---\nFixture body.\n")
+        (self.config_dir / ".i-have-adhd-always").touch()
+        outputs = {}
+
+        for name, command in self.runtimes():
+            with self.subTest(runtime=name):
+                result = self.run_hook(command)
+                self.assertEqual(0, result.returncode)
+                self.assertEqual("", result.stderr)
+                normalized = self.normalize(result.stdout)
+                self.assertNotIn("name: fixture", normalized)
+                self.assertTrue(
+                    normalized.endswith("for good.\n\nFixture body.\n"),
+                    repr(normalized[-80:]),
+                )
+                outputs[name] = normalized
+
+        self.assertEqual(1, len(set(outputs.values())))
+
     def test_codex_command_runs_the_hook_instead_of_parsing_session_json(self):
         (self.config_dir / ".i-have-adhd-always").touch()
 
