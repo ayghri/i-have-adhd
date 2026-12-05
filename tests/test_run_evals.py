@@ -15,6 +15,53 @@ import run_evals  # noqa: E402
 
 
 class EvaluationHarnessTest(unittest.TestCase):
+    def test_resume_checks_the_pinned_model_before_running(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "runners.json"
+            output = Path(tmp) / "responses.jsonl"
+            args = run_evals._build_parser().parse_args([
+                "run", "--runner", "stub", "--runner-config", str(config),
+                "--condition", "baseline", "--case", "direct-answer",
+                "--trials", "1", "--output", str(output),
+            ])
+            config.write_text(json.dumps({"stub": {
+                "command": ["stub-runner", "--model", "model-a"],
+                "response_format": "claude-json",
+            }}), encoding="utf-8")
+            response = subprocess.CompletedProcess(
+                args=[], returncode=0,
+                stdout=json.dumps({"result": "answer", "total_cost_usd": 0.01}),
+                stderr="",
+            )
+
+            with mock.patch.object(run_evals.subprocess, "run", return_value=response) as runner:
+                self.assertEqual(0, run_evals.run_evaluations(args))
+                self.assertEqual(0, run_evals.run_evaluations(args))
+                original = output.read_text(encoding="utf-8")
+                self.assertEqual("model-a", json.loads(original)["model"])
+
+                # Leave one trial pending so a mismatched resume would append a row.
+                args.trials = 2
+                config.write_text(json.dumps({"stub": {
+                    "command": ["stub-runner", "--model=model-b"],
+                    "response_format": "claude-json",
+                }}), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "do not match the configured model"):
+                    run_evals.run_evaluations(args)
+
+                runner.assert_called_once()
+                self.assertEqual(original, output.read_text(encoding="utf-8"))
+
+                legacy_row = json.loads(original)
+                del legacy_row["model"]
+                legacy_output = json.dumps(legacy_row) + "\n"
+                output.write_text(legacy_output, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "do not match the configured model"):
+                    run_evals.run_evaluations(args)
+
+                runner.assert_called_once()
+                self.assertEqual(legacy_output, output.read_text(encoding="utf-8"))
+
     def test_case_catalog_is_valid_and_balanced(self):
         cases = run_evals.load_cases(ROOT / "evals" / "cases.jsonl")
         errors = run_evals.validate_cases(cases)

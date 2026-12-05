@@ -75,6 +75,18 @@ def completed_keys(rows: list[dict[str, Any]]) -> set[tuple[str, int, str, str]]
     return keys
 
 
+def configured_model(command: list[str]) -> Optional[str]:
+    model = None
+    for index, argument in enumerate(command):
+        if argument == "--":
+            break
+        if argument in ("--model", "-m") and index + 1 < len(command):
+            model = command[index + 1]
+        elif argument.startswith(("--model=", "-m=")):
+            model = argument.split("=", 1)[1]
+    return model
+
+
 def validate_cases(cases: list[dict[str, Any]]) -> list[str]:
     errors: list[str] = []
     seen: set[str] = set()
@@ -387,6 +399,7 @@ def run_evaluations(args: argparse.Namespace) -> int:
     config = json.loads(args.runner_config.read_text(encoding="utf-8"))
     runner = config[args.runner]
     command = list(runner["command"])
+    model = configured_model(command)
     response_format = runner.get("response_format", "text")
     if response_format != "claude-json" and not args.allow_unmetered:
         raise RuntimeError(
@@ -395,6 +408,13 @@ def run_evaluations(args: argparse.Namespace) -> int:
         )
     reported_cost = 0.0
     prior_rows = read_jsonl(args.output) if args.output.exists() else []
+    if any(
+        row.get("model") != model for row in prior_rows if row.get("runner") == args.runner
+    ):
+        raise ValueError(
+            f"Saved results for runner {args.runner!r} do not match the configured model "
+            f"{model!r}. Use a new --output file or restore the original model configuration."
+        )
     done = completed_keys(prior_rows)
     reported_cost = sum(
         float(row.get("cost_usd") or 0)
@@ -464,6 +484,7 @@ def run_evaluations(args: argparse.Namespace) -> int:
                     "trial": trial,
                     "condition": args.condition,
                     "runner": args.runner,
+                    "model": model,
                     "response": text,
                     "usage": usage,
                     "cost_usd": cost,
