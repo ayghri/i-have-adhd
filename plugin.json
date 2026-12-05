@@ -15,5 +15,10 @@
     "output-style",
     "productivity",
     "skills"
-  ]
+  ],
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/hooks.json"
+    }
+  }
 }

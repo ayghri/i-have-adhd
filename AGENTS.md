@@ -45,7 +45,7 @@ When debugging or changing one integration, begin with its entry point:
 | Runtime | Read first |
 | --- | --- |
 | Claude Code | `.claude-plugin/plugin.json`, `hooks/hooks.json`, `hooks/always-on.mjs` |
-| Codex | `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `hooks/hooks.json` |
+| Codex | `plugin.json` (`extensions.com.openai`), `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `hooks/hooks.json` |
 | VS Code and Copilot CLI | `plugin.json` (Agent Plugins 1.0), `com.github.copilot/hooks/hooks.json`, `com.github.copilot/commands/i-have-adhd.md`, `hooks/always-on.mjs` |
 | Grok | `plugin.json`, `skills/i-have-adhd/SKILL.md`, `INSTALL.md` |
 | Pi | `package.json` (`pi`), `extensions/i-have-adhd.ts` |
