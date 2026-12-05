@@ -173,6 +173,43 @@ rm ~/.claude/.i-have-adhd-always
 
 The hook only fires when the flag file exists, so installing the plugin changes nothing by itself. "stop adhd mode" still turns it off for the current session.
 
+#### Without Node
+
+The plugin's hook runs on `node`. If `node` is not on your `PATH` (for example, Claude Code from the native installer), each session shows a non-blocking `node: command not found` hook error and always-on never starts. The repository ships the same hook as a POSIX shell script and a PowerShell script, so run one of those from a user-level hook instead:
+
+1. Clone the repository somewhere it can stay:
+
+   ```bash
+   git clone https://github.com/ayghri/i-have-adhd ~/i-have-adhd
+   ```
+
+2. Add a `SessionStart` hook to `~/.claude/settings.json`, merged with any `hooks` you already have. macOS and Linux:
+
+   ```json
+   {
+     "hooks": {
+       "SessionStart": [
+         {
+           "matcher": "startup|resume|clear|compact",
+           "hooks": [
+             { "type": "command", "command": "sh \"$HOME/i-have-adhd/hooks/always-on.sh\"" }
+           ]
+         }
+       ]
+     }
+   }
+   ```
+
+   On Windows, use this `command` instead, with the path to your clone:
+
+   ```json
+   "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"C:/Users/<you>/i-have-adhd/hooks/always-on.ps1\""
+   ```
+
+3. Create the flag file as shown above, then restart Claude Code.
+
+Both scripts find `SKILL.md` relative to their own location, so they do not need the plugin installed. Add this hook only when Node is missing: with Node available, the plugin's hook and this one would both load the ruleset. Update with `git pull` in the clone. The plugin's own hook, if installed, still shows its `node` error.
+
 </details>
 
 
