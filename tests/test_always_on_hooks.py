@@ -197,7 +197,7 @@ class AlwaysOnHookTest(unittest.TestCase):
         self.assertTrue(command.endswith('"${CLAUDE_PLUGIN_ROOT}"'))
 
     def _install_cached_plugin(self, config_dir):
-        cached_root = config_dir / "plugins" / "cache" / "i-have-adhd" / "i-have-adhd" / "0.4.1"
+        cached_root = config_dir / "plugins" / "cache" / "i-have-adhd" / "i-have-adhd" / "0.5.0"
         shutil.copytree(ROOT / "hooks", cached_root / "hooks")
         shutil.copytree(ROOT / "skills", cached_root / "skills")
         return cached_root

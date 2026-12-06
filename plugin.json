@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "i-have-adhd",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Shape output for an ADHD reader: lead with the next action, number steps, suppress tangents, restate state, make wins visible.",
   "author": {
     "name": "Ayoub G.",
