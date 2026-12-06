@@ -34,7 +34,7 @@
 Install the i-have-adhd skill/plugin from https://github.com/ayghri/i-have-adhd, refer to the repo's AGENTS.md for instructions.
 ```
 
-Или 🔗 [ознакомьтесь с инструкциями по установке](../INSTALL.md).
+Или 🔗 [ознакомьтесь с инструкциями по установке](../../INSTALL.md).
 
 ## Что это делает
 
@@ -69,7 +69,7 @@ Install the i-have-adhd skill/plugin from https://github.com/ayghri/i-have-adhd,
 
 ## Правила
 
-10 правил. Полный текст в [SKILL.md](../skills/i-have-adhd/SKILL.md).
+10 правил. Полный текст в [SKILL.md](../../skills/i-have-adhd/SKILL.md).
 
 1. Начинайте со следующего действия.
 2. Нумеруйте многошаговые задачи.
@@ -101,6 +101,6 @@ claude plugin install i-have-adhd@i-have-adhd
 
 ## Лицензия
 
-[MIT](../LICENSE).
+[MIT](../../LICENSE).
 
 Ставьте ⭐, если это сэкономило вам один скролл мимо фразы «Отличный вопрос!».
