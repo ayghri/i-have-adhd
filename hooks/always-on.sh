@@ -1,20 +1,36 @@
 #!/usr/bin/env sh
 # SessionStart hook: injects the full i-have-adhd ruleset when the user has
 # opted in by creating $CLAUDE_CONFIG_DIR/.i-have-adhd-always (default ~/.claude).
+# When CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 strips CLAUDE_CONFIG_DIR, checks the
+# parent of /plugins/cache/ before falling back to ~/.claude.
 # Never blocks session start: any failure exits 0.
 #
 # POSIX fallback for environments where the default Node hook cannot run. It
 # works with sh on macOS/Linux and Git Bash on Windows without a Node install.
 
-claude_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-flag_path="$claude_dir/.i-have-adhd-always"
+# Resolve the script directory cleanly so SKILL.md and cache-parent lookup work
+# even if $0 is a relative path.
+script_dir=$(cd -- "$(dirname -- "$0")" 2>/dev/null && pwd) || exit 0
+
+if [ -n "$CLAUDE_CONFIG_DIR" ]; then
+  flag_path="$CLAUDE_CONFIG_DIR/.i-have-adhd-always"
+else
+  flag_path="$HOME/.claude/.i-have-adhd-always"
+  if [ -z "$PLUGIN_ROOT" ] || [ -n "$CLAUDE_PLUGIN_ROOT" ]; then
+    case "$script_dir" in
+      */plugins/cache/*)
+        cache_root="${script_dir%%/plugins/cache/*}"
+        if [ -n "$cache_root" ] && [ -f "$cache_root/.i-have-adhd-always" ]; then
+          flag_path="$cache_root/.i-have-adhd-always"
+        fi
+        ;;
+    esac
+  fi
+fi
 
 # Only fire when the user has opted in.
 [ -f "$flag_path" ] || exit 0
 
-# $0 is the absolute script path substituted into hooks.json by Claude Code,
-# so resolve SKILL.md relative to it instead of trusting an exported env var.
-script_dir=$(dirname -- "$0")
 skill_path="$script_dir/../skills/i-have-adhd/SKILL.md"
 [ -f "$skill_path" ] || exit 0
 

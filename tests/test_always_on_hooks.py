@@ -195,6 +195,160 @@ class AlwaysOnHookTest(unittest.TestCase):
         self.assertIn(".catch", command)
         self.assertTrue(command.endswith('"${CLAUDE_PLUGIN_ROOT}"'))
 
+    def _install_cached_plugin(self, config_dir):
+        cached_root = config_dir / "plugins" / "cache" / "i-have-adhd" / "i-have-adhd" / "0.4.1"
+        shutil.copytree(ROOT / "hooks", cached_root / "hooks")
+        shutil.copytree(ROOT / "skills", cached_root / "skills")
+        return cached_root
+
+    def _runtimes_for(self, plugin_root):
+        runtimes = []
+        if node := shutil.which("node"):
+            runtimes.append(("node", [node, plugin_root / "hooks" / "always-on.mjs"]))
+        if sh := shutil.which("sh"):
+            runtimes.append(("sh", [sh, plugin_root / "hooks" / "always-on.sh"]))
+        if powershell := shutil.which("pwsh") or shutil.which("powershell"):
+            runtimes.append(
+                (
+                    "powershell",
+                    [
+                        powershell,
+                        "-NoProfile",
+                        "-ExecutionPolicy",
+                        "Bypass",
+                        "-File",
+                        plugin_root / "hooks" / "always-on.ps1",
+                    ],
+                )
+            )
+        return runtimes
+
+    def test_runtimes_resolve_config_dir_from_plugin_cache_when_env_scrubbed(self):
+        custom_config = Path(self.temp_dir.name) / "custom claude"
+        cached_root = self._install_cached_plugin(custom_config)
+        flag_path = custom_config / ".i-have-adhd-always"
+        flag_path.touch()
+        fake_home = Path(self.temp_dir.name) / "empty home"
+        fake_home.mkdir()
+
+        env = os.environ.copy()
+        env.pop("CLAUDE_CONFIG_DIR", None)
+        env.pop("PLUGIN_ROOT", None)
+        env.pop("CLAUDE_PLUGIN_ROOT", None)
+        env.pop("I_HAVE_ADHD_CLIENT", None)
+        env["HOME"] = str(fake_home)
+        env["USERPROFILE"] = str(fake_home)
+
+        outputs = {}
+        for name, command in self._runtimes_for(cached_root):
+            with self.subTest(runtime=name):
+                result = subprocess.run(
+                    [str(part) for part in command],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    env=env,
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertEqual("", result.stderr)
+                normalized = self.normalize(result.stdout)
+                self.assertIn("ADHD MODE ACTIVE (always-on)", normalized)
+                self.assertIn("custom claude/.i-have-adhd-always", normalized)
+                outputs[name] = normalized
+
+        self.assertTrue(outputs)
+
+    def test_runtimes_fall_back_to_home_claude_when_cache_parent_has_no_flag(self):
+        codex_home = Path(self.temp_dir.name) / "codex home"
+        cached_root = self._install_cached_plugin(codex_home)
+        fake_home = Path(self.temp_dir.name) / "fake home"
+        (fake_home / ".claude").mkdir(parents=True)
+        (fake_home / ".claude" / ".i-have-adhd-always").touch()
+
+        env = os.environ.copy()
+        env.pop("CLAUDE_CONFIG_DIR", None)
+        env.pop("PLUGIN_ROOT", None)
+        env.pop("CLAUDE_PLUGIN_ROOT", None)
+        env.pop("I_HAVE_ADHD_CLIENT", None)
+        env["HOME"] = str(fake_home)
+        env["USERPROFILE"] = str(fake_home)
+
+        for name, command in self._runtimes_for(cached_root):
+            if name == "powershell":
+                # PowerShell resolves UserProfile via the OS profile API rather than $env:USERPROFILE.
+                continue
+            with self.subTest(runtime=name):
+                result = subprocess.run(
+                    [str(part) for part in command],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    env=env,
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertEqual("", result.stderr)
+                normalized = self.normalize(result.stdout)
+                self.assertIn("ADHD MODE ACTIVE (always-on)", normalized)
+                self.assertIn(".claude/.i-have-adhd-always", normalized)
+
+    def test_codex_plugin_root_does_not_read_flag_from_codex_cache_parent(self):
+        codex_home = Path(self.temp_dir.name) / "codex home"
+        cached_root = self._install_cached_plugin(codex_home)
+        (codex_home / ".i-have-adhd-always").touch()
+        fake_home = Path(self.temp_dir.name) / "empty home"
+        fake_home.mkdir()
+
+        env = os.environ.copy()
+        env.pop("CLAUDE_CONFIG_DIR", None)
+        env.pop("CLAUDE_PLUGIN_ROOT", None)
+        env.pop("I_HAVE_ADHD_CLIENT", None)
+        env["PLUGIN_ROOT"] = str(cached_root)
+        env["HOME"] = str(fake_home)
+        env["USERPROFILE"] = str(fake_home)
+
+        for name, command in self._runtimes_for(cached_root):
+            if name == "powershell":
+                continue
+            with self.subTest(runtime=name):
+                result = subprocess.run(
+                    [str(part) for part in command],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    env=env,
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertEqual("", result.stderr)
+                self.assertEqual("", result.stdout)
+
+    def test_copilot_ignores_claude_cache_parent_flag(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is not available")
+        custom_config = Path(self.temp_dir.name) / "custom claude"
+        cached_root = self._install_cached_plugin(custom_config)
+        (custom_config / ".i-have-adhd-always").touch()
+        copilot_home = Path(self.temp_dir.name) / "copilot home"
+        copilot_home.mkdir()
+
+        env = os.environ.copy()
+        env.pop("CLAUDE_CONFIG_DIR", None)
+        env.pop("PLUGIN_ROOT", None)
+        env.pop("CLAUDE_PLUGIN_ROOT", None)
+        env["I_HAVE_ADHD_CLIENT"] = "copilot"
+        env["COPILOT_HOME"] = str(copilot_home)
+
+        result = subprocess.run(
+            [node, str(cached_root / "hooks" / "always-on.mjs")],
+            check=False,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual("", result.stderr)
+        self.assertEqual("", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
