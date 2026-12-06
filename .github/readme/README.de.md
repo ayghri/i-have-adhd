@@ -39,6 +39,7 @@ Oder 🔗 [sieh dir die Installationsanleitung an](../../INSTALL.md) (auf Englis
 Ein Skill für deinen Coding-Assistenten, der verhindert, dass die Antwort im Text untergeht. Zuerst die Aktion. Nummerierte Schritte. Kein „Ich hoffe, das hilft!“
 
 [Kacper Rutkiewicz | AI Made Simple](https://youtu.be/NEl8kPWZP_Y) hat eine gute Analyse einer früheren Version des Skills gemacht (auf Englisch).
+
 ## Was sich ändert
 
 
@@ -90,7 +91,7 @@ Forken, `skills/i-have-adhd/SKILL.md` bearbeiten und dann deine Kopie einsetzen:
 
 ```bash
 claude plugin uninstall i-have-adhd            # zuerst die Upstream-Kopie entfernen:
-claude plugin marketplace remove i-have-adhd   # Fork und Upstream haben beide Namen gemeinsam
+claude plugin marketplace remove i-have-adhd   # Fork und Upstream teilen sich beide Namen
 claude plugin marketplace add <your-username>/i-have-adhd
 claude plugin install i-have-adhd@i-have-adhd
 ```
