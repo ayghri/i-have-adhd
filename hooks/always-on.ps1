@@ -12,7 +12,8 @@ try {
   } else {
     $flagPath = Join-Path (Join-Path ([Environment]::GetFolderPath("UserProfile")) ".claude") ".i-have-adhd-always"
     if (-not $env:PLUGIN_ROOT -or $env:CLAUDE_PLUGIN_ROOT) {
-      $marker = "\plugins\cache\"
+      $sep = [System.IO.Path]::DirectorySeparatorChar
+      $marker = "${sep}plugins${sep}cache${sep}"
       $index = $scriptDir.IndexOf($marker, [System.StringComparison]::OrdinalIgnoreCase)
       if ($index -gt 0) {
         $cacheFlag = Join-Path $scriptDir.Substring(0, $index) ".i-have-adhd-always"
