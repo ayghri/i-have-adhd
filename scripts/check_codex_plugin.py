@@ -154,7 +154,9 @@ def run_codex_session(
     captured: list[dict[str, Any]],
 ) -> tuple[subprocess.CompletedProcess[str], list[dict[str, Any]]]:
     captured.clear()
-    with tempfile.TemporaryDirectory(prefix="codex-smoke-") as raw_tmp:
+    with tempfile.TemporaryDirectory(
+        prefix="codex-smoke-", ignore_cleanup_errors=True
+    ) as raw_tmp:
         root = Path(raw_tmp).resolve()
         home_dir = root / "home"
         codex_home = home_dir / ".codex"
