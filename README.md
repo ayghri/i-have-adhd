@@ -23,7 +23,10 @@
   <a href=".github/readme/README.vi.md" title="Tiếng Việt" aria-label="Tiếng Việt">🇻🇳</a> ·
   <a href=".github/readme/README.ko.md" title="한국어" aria-label="한국어">🇰🇷</a> ·
   <a href=".github/readme/README.th.md" title="ภาษาไทย" aria-label="ภาษาไทย">🇹🇭</a> ·
-  <a href=".github/readme/README.my.md" title="မြန်မာ" aria-label="မြန်မာ">🇲🇲</a>
+  <a href=".github/readme/README.ar.md" title="العربية" aria-label="العربية">🇸🇦</a> ·
+  <a href=".github/readme/README.fr.md" title="Français" aria-label="Français">🇫🇷</a> ·
+  <a href=".github/readme/README.my.md" title="မြန်မာ" aria-label="မြန်မာ">🇫🇲🇲</a> ·
+  <a href=".github/readme/README.ru.md" title="Русский" aria-label="Русский">🇷🇺</a>
 </p>
 
 

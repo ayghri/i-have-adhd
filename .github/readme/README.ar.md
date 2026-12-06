@@ -23,7 +23,8 @@
   <a href="README.vi.md" title="Tiếng Việt" aria-label="Tiếng Việt">🇻🇳</a> ·
   <a href="README.ko.md" title="한국어" aria-label="한국어">🇰🇷</a> ·
   <a href="README.th.md" title="ภาษาไทย" aria-label="ภาษาไทย">🇹🇭</a> ·
-  <a href="README.my.md" title="မြန်မာ" aria-label="မြန်မာ">🇲🇲</a>
+  <a href="README.my.md" title="မြန်မာ" aria-label="မြန်မာ">🇲🇲</a> ·
+  <a href="README.ru.md" title="Русский" aria-label="Русский">🇷🇺</a>
 </p>
 
 ## التثبيت
