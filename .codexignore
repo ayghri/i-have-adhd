@@ -1,0 +1,16 @@
+# Local secrets and environment files
+.env
+.env.*
+*.key
+*.pem
+
+# Local caches and build artifacts
+.DS_Store
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+dist/
+build/
+*.log
+*.psd

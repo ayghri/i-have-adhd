@@ -1,26 +1,59 @@
 // SessionStart hook: injects the full i-have-adhd ruleset when the user has
-// opted in by creating $CLAUDE_CONFIG_DIR/.i-have-adhd-always (default ~/.claude).
-// Never blocks session start: any failure exits 0.
+// opted in by creating a .i-have-adhd-always flag. Claude Code and Codex
+// look in $CLAUDE_CONFIG_DIR (default ~/.claude); Copilot sessions (VS Code,
+// Copilot CLI) pass I_HAVE_ADHD_CLIENT=copilot and look in $COPILOT_HOME
+// (default ~/.copilot). When CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 strips
+// CLAUDE_CONFIG_DIR in Claude Code, fall back to the parent directory of
+// /plugins/cache/ before ~/.claude. Never blocks session start: any failure
+// exits 0.
 //
-// Runs under Node so it works on macOS, Linux, and Windows. The shared Claude
-// Code/Codex hook launches this module from the plugin-root environment rather
-// than relying on platform-specific shell expansion for the script path.
-// Native sh and PowerShell implementations remain available as fallbacks.
+// Runs under Node so it works on macOS, Linux, and Windows. The shared
+// launcher of each harness starts this module from the plugin-root
+// environment rather than relying on platform-specific shell expansion for
+// the script path. Native sh and PowerShell implementations remain available
+// as fallbacks.
 
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+function resolveFlagPath(scriptDir) {
+  if (process.env.I_HAVE_ADHD_CLIENT === "copilot") {
+    const copilotDir =
+      process.env.COPILOT_HOME || path.join(os.homedir(), ".copilot");
+    return path.join(copilotDir, ".i-have-adhd-always");
+  }
+
+  if (process.env.CLAUDE_CONFIG_DIR) {
+    return path.join(process.env.CLAUDE_CONFIG_DIR, ".i-have-adhd-always");
+  }
+
+  const isCodexOnly =
+    Boolean(process.env.PLUGIN_ROOT) && !process.env.CLAUDE_PLUGIN_ROOT;
+  if (!isCodexOnly) {
+    const marker = `${path.sep}plugins${path.sep}cache${path.sep}`;
+    const index = scriptDir.indexOf(marker);
+    if (index > 0) {
+      const cacheFlag = path.join(
+        scriptDir.slice(0, index),
+        ".i-have-adhd-always",
+      );
+      if (fs.existsSync(cacheFlag)) return cacheFlag;
+    }
+  }
+
+  return path.join(os.homedir(), ".claude", ".i-have-adhd-always");
+}
+
 try {
-  const claudeDir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
-  const flagPath = path.join(claudeDir, ".i-have-adhd-always");
+  // Resolve SKILL.md relative to this script's own location, not a trusted env var.
+  const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+  const flagPath = resolveFlagPath(scriptDir);
 
   // Only fire when the user has opted in.
   if (!fs.existsSync(flagPath)) process.exit(0);
 
-  // Resolve SKILL.md relative to this script's own location, not a trusted env var.
-  const scriptDir = path.dirname(fileURLToPath(import.meta.url));
   const skillPath = path.join(scriptDir, "..", "skills", "i-have-adhd", "SKILL.md");
   if (!fs.existsSync(skillPath)) process.exit(0);
 

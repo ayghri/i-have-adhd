@@ -5,6 +5,9 @@
   "license": "MIT",
   "homepage": "https://github.com/ayghri/i-have-adhd",
   "skills": "./skills/",
+  "sessionStart": {
+    "skill": "i-have-adhd"
+  },
   "interface": {
     "displayName": "I Have ADHD",
     "shortDescription": "ADHD-friendly output shaping for Kimi Code CLI"
