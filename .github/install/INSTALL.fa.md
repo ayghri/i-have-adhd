@@ -267,7 +267,7 @@ rm ~/.gemini/commands/i-have-adhd.toml     # روش دستور
 <details>
 <summary><strong>GitHub Copilot (در VS Code و Copilot CLI)</strong></summary>
 
-Copilot مهارت‌های عامل (Agent Skills) را به صورت بومی می‌خواند: همان فایل `SKILL.md` بدون نیاز به تبدیل. این ابزار پوشه‌های `.github/skills/`، `.claude/skills/` و `.agents/skills/` در پروژه، و همچنین `~/.copilot/skills/`، `~/.claude/skills/` و `~/.agents/skills/` را به صورت سراسری اسکن می‌کند.
+Copilot مهارت‌های عامل (Agent Skills) را به صورت بومی می‌خواند: همان فایل `SKILL.md` بدون نیاز به تبدیل. این ابزار پوشه‌های `.github/skills/`، `.claude/skills/` و `.agents/skills/` در پروژه، و همچنین `~/.copilot/skills/` و `~/.agents/skills/` را به صورت سراسری اسکن می‌کند.
 
 ### نصب
 
@@ -418,11 +418,11 @@ If the reader says "stop adhd mode" or "normal mode", return to your default sty
 3. آدرس `https://github.com/ayghri/i-have-adhd` را پیست کرده و `Enter` را بزنید.
 4. گزینه **Trust and install** را انتخاب کنید.
 
-برای فراخوانی صریح مهارت، از دستور اسلش `/skill:i-have-adhd` استفاده کنید.
+برای فراخوانی صریح مهارت، از دستور اسلش `/skill:i-have-adhd:i-have-adhd` استفاده کنید.
 
 ### به‌روزرسانی
 
-در نشست Kimi Code، دستور `/plugins` را بزنید، نشانگر را روی **I Have ADHD** ببرید و کلید `R` را فشار دهید.
+در نشست Kimi Code، دستور `/plugins` را بزنید، نشانگر را روی **I Have ADHD** ببرید و کلید `Enter` را فشار دهید.
 
 ### حذف نصب
 
@@ -525,7 +525,7 @@ stop adhd mode
 دستور Agent Skills موجود نیز به عنوان یک نام مستعار در دسترس است:
 
 ```text
-/skill:i-have-adhd
+/skill:i-have-adhd:i-have-adhd
 ```
 
 شروع یک نشست جدید Pi با این حالت به صورت پیش‌فرض فعال:

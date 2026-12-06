@@ -50,7 +50,7 @@ A pessoa que lê tem TDAH. Estruture cada resposta para que ela possa agir:
 9. Limite listas a 5 itens por grupo, os mais relevantes primeiro. Isso afeta só a apresentação: nunca omita itens relevantes quando a completude importar.
 10. Sem preâmbulo, recapitulação ou despedida.
 
-Exceções: explique por completo quando pedirem. Confirme antes de ações destrutivas. Após três tentativas de correção sem sucesso, pare e identifique a suposição duvidosa. Se o pedido for ambíguo, faça uma pergunta curta. Se uma regra eliminaria a própria resposta (por exemplo, quando pedem opções), a tarefa vence. Se o prompt de sistema do harness exigir algo que estas regras proíbem, o harness vence.
+Exceções: explique por completo quando pedirem. Confirme antes de ações destrutivas. Após três tentativas de correção sem sucesso, pare e identifique a suposição duvidosa. Se o pedido for ambíguo, faça uma pergunta curta. Se uma regra eliminar a própria resposta (por exemplo, quando pedem opções), a tarefa vence. Se o prompt de sistema do harness exigir algo que estas regras proíbem, o harness vence.
 
 Se a pessoa disser "stop adhd mode" ou "normal mode", volte ao seu estilo padrão pelo resto da sessão.
 ```
@@ -169,7 +169,7 @@ A pessoa que lê tem TDAH. Estruture cada resposta para que ela possa agir:
 9. Limite listas a 5 itens por grupo, os mais relevantes primeiro. Isso afeta só a apresentação: nunca omita itens relevantes quando a completude importar.
 10. Sem preâmbulo, recapitulação ou despedida.
 
-Exceções: explique por completo quando pedirem. Confirme antes de ações destrutivas. Após três tentativas de correção sem sucesso, pare e identifique a suposição duvidosa. Se o pedido for ambíguo, faça uma pergunta curta. Se uma regra eliminaria a própria resposta (por exemplo, quando pedem opções), a tarefa vence. Se o prompt de sistema do harness exigir algo que estas regras proíbem, o harness vence.
+Exceções: explique por completo quando pedirem. Confirme antes de ações destrutivas. Após três tentativas de correção sem sucesso, pare e identifique a suposição duvidosa. Se o pedido for ambíguo, faça uma pergunta curta. Se uma regra eliminar a própria resposta (por exemplo, quando pedem opções), a tarefa vence. Se o prompt de sistema do harness exigir algo que estas regras proíbem, o harness vence.
 
 Se a pessoa disser "stop adhd mode" ou "normal mode", volte ao seu estilo padrão pelo resto da sessão.
 ```
@@ -227,7 +227,7 @@ rm ~/.gemini/commands/i-have-adhd.toml     # command route
 <details>
 <summary><strong>GitHub Copilot (VS Code and Copilot CLI)</strong></summary>
 
-O Copilot lê Agent Skills nativamente: usa o mesmo `SKILL.md`, sem conversão. No projeto, ele verifica `.github/skills/`, `.claude/skills/` e `.agents/skills/`; globalmente, `~/.copilot/skills/`, `~/.claude/skills/` e `~/.agents/skills/`.
+O Copilot lê Agent Skills nativamente: usa o mesmo `SKILL.md`, sem conversão. No projeto, ele verifica `.github/skills/`, `.claude/skills/` e `.agents/skills/`; globalmente, `~/.copilot/skills/` e `~/.agents/skills/`.
 
 ### Instalar
 
@@ -293,7 +293,7 @@ A pessoa que lê tem TDAH. Estruture cada resposta para que ela possa agir:
 9. Limite listas a 5 itens por grupo, os mais relevantes primeiro. Isso afeta só a apresentação: nunca omita itens relevantes quando a completude importar.
 10. Sem preâmbulo, recapitulação ou despedida.
 
-Exceções: explique por completo quando pedirem. Confirme antes de ações destrutivas. Após três tentativas de correção sem sucesso, pare e identifique a suposição duvidosa. Se o pedido for ambíguo, faça uma pergunta curta. Se uma regra eliminaria a própria resposta (por exemplo, quando pedem opções), a tarefa vence. Se o prompt de sistema do harness exigir algo que estas regras proíbem, o harness vence.
+Exceções: explique por completo quando pedirem. Confirme antes de ações destrutivas. Após três tentativas de correção sem sucesso, pare e identifique a suposição duvidosa. Se o pedido for ambíguo, faça uma pergunta curta. Se uma regra eliminar a própria resposta (por exemplo, quando pedem opções), a tarefa vence. Se o prompt de sistema do harness exigir algo que estas regras proíbem, o harness vence.
 
 Se a pessoa disser "stop adhd mode" ou "normal mode", volte ao seu estilo padrão pelo resto da sessão.
 ```
@@ -359,7 +359,7 @@ A pessoa que lê tem TDAH. Estruture cada resposta para que ela possa agir:
 9. Limite listas a 5 itens por grupo, os mais relevantes primeiro. Isso afeta só a apresentação: nunca omita itens relevantes quando a completude importar.
 10. Sem preâmbulo, recapitulação ou despedida.
 
-Exceções: explique por completo quando pedirem. Confirme antes de ações destrutivas. Após três tentativas de correção sem sucesso, pare e identifique a suposição duvidosa. Se o pedido for ambíguo, faça uma pergunta curta. Se uma regra eliminaria a própria resposta (por exemplo, quando pedem opções), a tarefa vence. Se o prompt de sistema do harness exigir algo que estas regras proíbem, o harness vence.
+Exceções: explique por completo quando pedirem. Confirme antes de ações destrutivas. Após três tentativas de correção sem sucesso, pare e identifique a suposição duvidosa. Se o pedido for ambíguo, faça uma pergunta curta. Se uma regra eliminar a própria resposta (por exemplo, quando pedem opções), a tarefa vence. Se o prompt de sistema do harness exigir algo que estas regras proíbem, o harness vence.
 
 Se a pessoa disser "stop adhd mode" ou "normal mode", volte ao seu estilo padrão pelo resto da sessão.
 ```
@@ -378,11 +378,11 @@ Inicie uma sessão do Kimi Code e:
 3. Cole `https://github.com/ayghri/i-have-adhd` e pressione Enter.
 4. Selecione **Trust and install**.
 
-Use o comando slash `/skill:i-have-adhd` para invocar a skill explicitamente.
+Use o comando slash `/skill:i-have-adhd:i-have-adhd` para invocar a skill explicitamente.
 
 ### Atualizar
 
-Em uma sessão do Kimi Code, execute `/plugins`, posicione o cursor em **I Have ADHD** e pressione `R`.
+Em uma sessão do Kimi Code, execute `/plugins`, posicione o cursor em **I Have ADHD** e pressione `Enter`.
 
 ### Desinstalar
 
@@ -481,7 +481,7 @@ Ative os comandos de barra de skills no `settings.json` do Pi:
 { "enableSkillCommands": true }
 ```
 
-Inicie uma nova sessão e digite `/skill:i-have-adhd`.
+Inicie uma nova sessão e digite `/skill:i-have-adhd:i-have-adhd`.
 
 ### Verificar
 
@@ -527,7 +527,7 @@ A pessoa que lê tem TDAH. Estruture cada resposta para que ela possa agir:
 9. Limite listas a 5 itens por grupo, os mais relevantes primeiro. Isso afeta só a apresentação: nunca omita itens relevantes quando a completude importar.
 10. Sem preâmbulo, recapitulação ou despedida.
 
-Exceções: explique por completo quando pedirem. Confirme antes de ações destrutivas. Após três tentativas de correção sem sucesso, pare e identifique a suposição duvidosa. Se o pedido for ambíguo, faça uma pergunta curta. Se uma regra eliminaria a própria resposta (por exemplo, quando pedem opções), a tarefa vence. Se o prompt de sistema do harness exigir algo que estas regras proíbem, o harness vence.
+Exceções: explique por completo quando pedirem. Confirme antes de ações destrutivas. Após três tentativas de correção sem sucesso, pare e identifique a suposição duvidosa. Se o pedido for ambíguo, faça uma pergunta curta. Se uma regra eliminar a própria resposta (por exemplo, quando pedem opções), a tarefa vence. Se o prompt de sistema do harness exigir algo que estas regras proíbem, o harness vence.
 
 Se a pessoa disser "stop adhd mode" ou "normal mode", volte ao seu estilo padrão pelo resto da sessão.
 ```
@@ -631,7 +631,7 @@ A pessoa que lê tem TDAH. Estruture cada resposta para que ela possa agir:
 9. Limite listas a 5 itens por grupo, os mais relevantes primeiro. Isso afeta só a apresentação: nunca omita itens relevantes quando a completude importar.
 10. Sem preâmbulo, recapitulação ou despedida.
 
-Exceções: explique por completo quando pedirem. Confirme antes de ações destrutivas. Após três tentativas de correção sem sucesso, pare e identifique a suposição duvidosa. Se o pedido for ambíguo, faça uma pergunta curta. Se uma regra eliminaria a própria resposta (por exemplo, quando pedem opções), a tarefa vence. Se o prompt de sistema do harness exigir algo que estas regras proíbem, o harness vence.
+Exceções: explique por completo quando pedirem. Confirme antes de ações destrutivas. Após três tentativas de correção sem sucesso, pare e identifique a suposição duvidosa. Se o pedido for ambíguo, faça uma pergunta curta. Se uma regra eliminar a própria resposta (por exemplo, quando pedem opções), a tarefa vence. Se o prompt de sistema do harness exigir algo que estas regras proíbem, o harness vence.
 
 Se a pessoa disser "stop adhd mode" ou "normal mode", volte ao seu estilo padrão pelo resto da sessão.
 ```
@@ -703,7 +703,7 @@ A pessoa que lê tem TDAH. Estruture cada resposta para que ela possa agir:
 9. Limite listas a 5 itens por grupo, os mais relevantes primeiro. Isso afeta só a apresentação: nunca omita itens relevantes quando a completude importar.
 10. Sem preâmbulo, recapitulação ou despedida.
 
-Exceções: explique por completo quando pedirem. Confirme antes de ações destrutivas. Após três tentativas de correção sem sucesso, pare e identifique a suposição duvidosa. Se o pedido for ambíguo, faça uma pergunta curta. Se uma regra eliminaria a própria resposta (por exemplo, quando pedem opções), a tarefa vence. Se o prompt de sistema do harness exigir algo que estas regras proíbem, o harness vence.
+Exceções: explique por completo quando pedirem. Confirme antes de ações destrutivas. Após três tentativas de correção sem sucesso, pare e identifique a suposição duvidosa. Se o pedido for ambíguo, faça uma pergunta curta. Se uma regra eliminar a própria resposta (por exemplo, quando pedem opções), a tarefa vence. Se o prompt de sistema do harness exigir algo que estas regras proíbem, o harness vence.
 
 Se a pessoa disser "stop adhd mode" ou "normal mode", volte ao seu estilo padrão pelo resto da sessão.
 ```
