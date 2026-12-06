@@ -19,6 +19,7 @@
   <a href="README.fa.md" title="فارسی" aria-label="فارسی">🇮🇷</a> ·
   <a href="README.th.md" title="ภาษาไทย" aria-label="ภาษาไทย">🇹🇭</a> ·
   <a href="README.ar.md" title="العربية" aria-label="العربية">🇸🇦</a> ·
+  <a href="README.fr.md" title="Français" aria-label="Français">🇫🇷</a> ·
   <strong title="Türkçe" aria-label="Türkçe">🇹🇷</strong>
 </p>
 
@@ -56,7 +57,7 @@ Kodlama asistanınız için, yanıtı gereksiz ayrıntıların altında ezmesini
 
 ## Sonra
 
-> `npm install jsonwebtoken@latest` komutunu çalıştırın, ardından `src/auth.ts` dosyasının 42. satırını düzenleyin.
+> Token doğrulamasını güncellemek için `src/auth.ts:42` satırını düzenleyin.
 >
 > 1. `src/auth.ts` dosyasını açın
 > 2. `verifyToken` işlevini (42-58. satırlar) aşağıdaki kod parçacığıyla değiştirin
