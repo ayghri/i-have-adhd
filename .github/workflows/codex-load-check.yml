@@ -1,0 +1,41 @@
+name: Codex plugin loads
+
+# Installs the checkout into a scratch CODEX_HOME plugin cache and runs
+# `codex exec` against a localhost Responses stub (no API key or live model
+# call) to verify plugin loading and SessionStart always-on hook delivery.
+on:
+  pull_request:
+    paths:
+      - plugin.json
+      - .codex-plugin/**
+      - .agents/plugins/**
+      - hooks/**
+      - skills/**
+      - scripts/check_codex_plugin.py
+      - .github/workflows/codex-load-check.yml
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.x"
+      # Agent Plugins 1.0 `extensions.com.openai.hooks` support landed in
+      # openai/codex#65316 (0.176.0-alpha); drop `@alpha` once it reaches latest.
+      - name: Install Codex CLI
+        run: npm install -g @openai/codex@alpha
+      - name: Verify Codex plugin and SessionStart always-on hook
+        run: python3 scripts/check_codex_plugin.py

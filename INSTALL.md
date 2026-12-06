@@ -47,10 +47,12 @@ The reader has ADHD. Shape every response so it can be acted on:
 6. Give time estimates in concrete units, never "a bit".
 7. After a change, show what now works.
 8. Errors: state location, cause, and fix. No drama.
-9. Cap lists to 5 items.
+9. Cap lists to 5 items per group, most relevant first. This shapes presentation only: never drop relevant items when completeness matters.
 10. No preamble, no recaps, no closers.
 
-Exceptions: explain fully when asked to explain. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question.
+Exceptions: explain fully when asked to explain. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question. If a rule would delete the answer itself (e.g. the reader asks for options), the task wins. If the harness's system prompt requires something these rules ban, the harness wins.
+
+If the reader says "stop adhd mode" or "normal mode", return to your default style for the rest of the session.
 ```
 
 </details>
@@ -135,7 +137,12 @@ claude plugin list
 
 ```bash
 claude plugin marketplace update i-have-adhd
+claude plugin update i-have-adhd@i-have-adhd
 ```
+
+The first command refreshes the marketplace listing. The second updates the installed plugin. Restart Claude Code to load it.
+
+`claude plugin update` skips a plugin whose `version` has not changed. If you maintain a fork, bump `version` in `.claude-plugin/plugin.json` after you edit the rules.
 
 ### Uninstall
 
@@ -222,10 +229,77 @@ The reader has ADHD. Shape every response so it can be acted on:
 6. Give time estimates in concrete units, never "a bit".
 7. After a change, show what now works.
 8. Errors: state location, cause, and fix. No drama.
-9. Cap lists to 5 items.
+9. Cap lists to 5 items per group, most relevant first. This shapes presentation only: never drop relevant items when completeness matters.
 10. No preamble, no recaps, no closers.
 
-Exceptions: explain fully when asked to explain. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question.
+Exceptions: explain fully when asked to explain. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question. If a rule would delete the answer itself (e.g. the reader asks for options), the task wins. If the harness's system prompt requires something these rules ban, the harness wins.
+
+If the reader says "stop adhd mode" or "normal mode", return to your default style for the rest of the session.
+```
+
+</details>
+
+
+<details>
+<summary><strong>Grok (<code>grok</code>)</strong></summary>
+
+Grok loads the repository's existing plugin and skill files; no separate Grok manifest is required. Install directly from GitHub, enable the plugin, then invoke the skill. Two Grok-only steps: `--trust` (hooks and skills stay inactive without it) and `grok plugin enable` (plugins stay off until enabled).
+
+### Install
+
+```bash
+grok plugin install ayghri/i-have-adhd --trust
+grok plugin enable i-have-adhd
+```
+
+Start a new Grok session and type `/i-have-adhd`. Grok honors `disable-model-invocation: true`, so nothing applies until you invoke the skill or turn on always-on.
+
+### Verify
+
+```bash
+grok plugin list
+grok plugin details i-have-adhd
+```
+
+Confirm `i-have-adhd` is listed, enabled, and shows a skill plus hooks.
+
+### Update
+
+```bash
+grok plugin update i-have-adhd
+```
+
+### Uninstall
+
+```bash
+grok plugin uninstall i-have-adhd --confirm
+```
+
+Or keep it installed and turn it off: `grok plugin disable i-have-adhd`.
+
+### Always-on (optional)
+
+Add the block to `~/.grok/AGENTS.md`, or drop it in `~/.grok/rules/i-have-adhd.md` (Grok loads both at session start):
+
+```markdown
+## Output style
+
+The reader has ADHD. Shape every response so it can be acted on:
+
+1. Lead with the answer or next action: command, path, or snippet first.
+2. Number multi-step work; one bounded action per step.
+3. End with one next action doable in under two minutes.
+4. Finish the current issue before raising a new one.
+5. Restate progress each turn ("step 3 of 5 done").
+6. Give time estimates in concrete units, never "a bit".
+7. After a change, show what now works.
+8. Errors: state location, cause, and fix. No drama.
+9. Cap lists to 5 items per group, most relevant first. This shapes presentation only: never drop relevant items when completeness matters.
+10. No preamble, no recaps, no closers.
+
+Exceptions: explain fully when asked to explain. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question. If a rule would delete the answer itself (e.g. the reader asks for options), the task wins. If the harness's system prompt requires something these rules ban, the harness wins.
+
+If the reader says "stop adhd mode" or "normal mode", return to your default style for the rest of the session.
 ```
 
 </details>
@@ -281,9 +355,81 @@ rm ~/.gemini/commands/i-have-adhd.toml     # command route
 <details>
 <summary><strong>GitHub Copilot (VS Code and Copilot CLI)</strong></summary>
 
-Copilot reads Agent Skills natively: the same `SKILL.md`, no conversion. It scans `.github/skills/`, `.claude/skills/`, and `.agents/skills/` in the project, and `~/.copilot/skills/`, `~/.claude/skills/`, and `~/.agents/skills/` globally.
+This repository is packaged as an [Agent Plugins](https://github.com/agentplugins/agent-plugins-spec) 1.0 plugin: the skill from `skills/`, a `/i-have-adhd` chat command, and an optional always-on hook. VS Code and Copilot CLI both install it from the Git repository.
 
 ### Install
+
+In VS Code, open a Copilot chat session and run:
+
+```text
+/plugin install https://github.com/ayghri/i-have-adhd
+```
+
+Or from the terminal with Copilot CLI:
+
+```bash
+copilot plugin install ayghri/i-have-adhd
+```
+
+The marketplace route also works, because this repository doubles as its own marketplace (`.claude-plugin/marketplace.json`), and unlike direct Git installs it allows enable/disable in VS Code:
+
+```text
+/plugin marketplace add https://github.com/ayghri/i-have-adhd
+/plugin install i-have-adhd@i-have-adhd
+```
+
+### Verify
+
+- VS Code: type `/` in a Copilot chat and confirm `i-have-adhd` is offered; `@agentPlugins` in the Extensions view lists the installed plugin.
+- Copilot CLI: run `copilot plugin list`.
+
+### Update
+
+```bash
+copilot plugin update i-have-adhd
+```
+
+VS Code re-checks plugin sources automatically every 24 hours, or on **Extensions: Check for Extension Updates**. Both routes pick up the `version` field in `plugin.json`.
+
+### Uninstall
+
+```text
+/plugin uninstall i-have-adhd
+```
+
+Or `copilot plugin uninstall i-have-adhd` from the terminal.
+
+### Activation note
+
+Copilot respects `disable-model-invocation`: nothing applies until you run `/i-have-adhd`, same as Claude Code (tested in [#60](https://github.com/ayghri/i-have-adhd/pull/60)).
+
+### Always-on (plugin, optional)
+
+The plugin's sessionStart hook injects the full ruleset at every session start, no `/i-have-adhd` needed. It stays off until you create the flag:
+
+```bash
+mkdir -p ~/.copilot
+touch ~/.copilot/.i-have-adhd-always
+```
+
+If `COPILOT_HOME` is set, create the flag there instead:
+
+```bash
+mkdir -p "$COPILOT_HOME"
+touch "$COPILOT_HOME/.i-have-adhd-always"
+```
+
+Turn it back off:
+
+```bash
+rm ~/.copilot/.i-have-adhd-always
+```
+
+`"stop adhd mode"` still turns it off for the current session.
+
+### Skill-only install
+
+Copilot also reads Agent Skills natively: the same `SKILL.md`, no conversion. It scans `.github/skills/`, `.claude/skills/`, and `.agents/skills/` in the project, and `~/.copilot/skills/` and `~/.agents/skills/` globally.
 
 ```bash
 npx skills add ayghri/i-have-adhd -a github-copilot        # this project
@@ -298,36 +444,9 @@ mkdir -p ~/.copilot/skills
 cp -R i-have-adhd/skills/i-have-adhd ~/.copilot/skills/
 ```
 
-### Verify
+Update or remove it with `npx skills update i-have-adhd` and `npx skills remove i-have-adhd`, or by deleting the `i-have-adhd` folder from the skills directory it landed in.
 
-Type `/` in the chat input and confirm `i-have-adhd` appears. Or:
-
-```bash
-npx skills list
-npx skills ls -g    # if installed globally
-```
-
-### Update
-
-```bash
-npx skills update i-have-adhd
-```
-
-Or re-copy the folder after `git pull`.
-
-### Uninstall
-
-```bash
-npx skills remove i-have-adhd
-```
-
-Or delete the `i-have-adhd` folder from the skills directory it landed in.
-
-### Activation note
-
-Copilot respects `disable-model-invocation`: nothing applies until you invoke the skill, same as Claude Code (tested in [#60](https://github.com/ayghri/i-have-adhd/pull/60)).
-
-### Always-on (optional)
+### Always-on without the plugin
 
 Add the block below to `.github/copilot-instructions.md` in the project (Copilot reads it into every chat):
 
@@ -344,10 +463,12 @@ The reader has ADHD. Shape every response so it can be acted on:
 6. Give time estimates in concrete units, never "a bit".
 7. After a change, show what now works.
 8. Errors: state location, cause, and fix. No drama.
-9. Cap lists to 5 items.
+9. Cap lists to 5 items per group, most relevant first. This shapes presentation only: never drop relevant items when completeness matters.
 10. No preamble, no recaps, no closers.
 
-Exceptions: explain fully when asked to explain. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question.
+Exceptions: explain fully when asked to explain. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question. If a rule would delete the answer itself (e.g. the reader asks for options), the task wins. If the harness's system prompt requires something these rules ban, the harness wins.
+
+If the reader says "stop adhd mode" or "normal mode", return to your default style for the rest of the session.
 ```
 
 </details>
@@ -415,10 +536,12 @@ The reader has ADHD. Shape every response so it can be acted on:
 6. Give time estimates in concrete units, never "a bit".
 7. After a change, show what now works.
 8. Errors: state location, cause, and fix. No drama.
-9. Cap lists to 5 items.
+9. Cap lists to 5 items per group, most relevant first. This shapes presentation only: never drop relevant items when completeness matters.
 10. No preamble, no recaps, no closers.
 
-Exceptions: explain fully when asked to explain. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question.
+Exceptions: explain fully when asked to explain. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question. If a rule would delete the answer itself (e.g. the reader asks for options), the task wins. If the harness's system prompt requires something these rules ban, the harness wins.
+
+If the reader says "stop adhd mode" or "normal mode", return to your default style for the rest of the session.
 ```
 
 </details>
@@ -431,15 +554,16 @@ Exceptions: explain fully when asked to explain. Confirm before destructive acti
 Start a Kimi Code session, then:
 
 1. Run `/plugins`.
-2. Choose **Custom**.
+2. Press `Tab` to select the **Custom** tab.
 3. Paste `https://github.com/ayghri/i-have-adhd` and press `Enter`.
 4. Choose **Trust and install**.
+5. Run `/reload` or start a new session to activate.
 
-Use slash command `/skill:i-have-adhd` to invoke the skill explicitly.
+The ADHD rules load automatically at session start. To invoke the skill explicitly, use `/skill:i-have-adhd:i-have-adhd`.
 
 ### Update
 
-`/plugins` in Kimi Code session, cursor to **I Have ADHD**, press `R`.
+`/plugins` in Kimi Code session, cursor to **I Have ADHD**, press `Enter`.
 
 ### Uninstall
 
@@ -451,31 +575,39 @@ Use slash command `/skill:i-have-adhd` to invoke the skill explicitly.
 <details>
 <summary><strong>OpenCode</strong></summary>
 
-OpenCode loads this repository as a server plugin: `.opencode/plugins/i-have-adhd.mjs` registers the `skills/` entry point and the `/i-have-adhd` command, and injects the ruleset when always-on is enabled. OpenCode also reads `skills/` natively, so the skill still works even without the plugin — the plugin adds the `/i-have-adhd` command and the always-on flag.
+The plugin supports OpenCode V1 **1.18.29+** and V2. It registers the skill and `/i-have-adhd` command, and adds optional always-on mode. Older V1 versions need an upgrade or the plugin from the previous skill release.
 
 ### Install
 
-Clone the repo and point OpenCode at the plugin. An absolute path shares one checkout across every project:
+For OpenCode V2, install the package. OpenCode then tracks it for you: `Ctrl+R` in the plugin dialog checks for updates, `Ctrl+U` applies one, and from the CLI `opencode plugin check` / `opencode plugin update` do the same.
+
+```bash
+opencode plugin add github:ayghri/i-have-adhd
+```
+
+Alternatively, from a clone — this is also the method for OpenCode V1, which does not load packages:
 
 ```bash
 git clone https://github.com/ayghri/i-have-adhd ~/.config/opencode/vendor/i-have-adhd
+mkdir -p ~/.config/opencode/plugins
+cat > ~/.config/opencode/plugins/i-have-adhd.js <<'EOF'
+export { default } from '../vendor/i-have-adhd/.opencode/plugins/i-have-adhd.mjs';
+EOF
 ```
 
-Add to your `opencode.json` (global: `~/.config/opencode/opencode.json`):
+For an existing V1 installation, keep the `plugin` entry in `opencode.json`. If switching to the loader above, remove that entry.
 
-```json
-{ "plugin": ["/absolute/path/to/i-have-adhd/.opencode/plugins/i-have-adhd.mjs"] }
+Start a new session and type `/i-have-adhd`. The rules apply until you say `stop adhd mode` or `normal mode`.
+
+#### Skill and command only (without always-on)
+
+Alternatively, from a checkout, copy the skill and command into OpenCode's global directories:
+
+```bash
+mkdir -p ~/.config/opencode/skills/i-have-adhd ~/.config/opencode/commands
+cp skills/i-have-adhd/SKILL.md ~/.config/opencode/skills/i-have-adhd/SKILL.md
+cp .opencode/command/i-have-adhd.md ~/.config/opencode/commands/i-have-adhd.md
 ```
-
-Or run OpenCode from the checkout — it ships a root `opencode.json` with the plugin already wired up.
-
-Start a new session and turn on ADHD-friendly output for the session:
-
-```text
-/i-have-adhd
-```
-
-Rules stay on until `stop adhd mode` or `normal mode`.
 
 ### Verify
 
@@ -483,28 +615,37 @@ Start OpenCode, type `/`, and confirm `i-have-adhd` appears in the command list.
 
 ### Update
 
+For the package install, OpenCode does it: `Ctrl+R` (dialog) or `opencode plugin check` shows whether a newer commit exists, and `Ctrl+U` or `opencode plugin update` applies it.
+
+For the clone install:
+
 ```bash
 git -C ~/.config/opencode/vendor/i-have-adhd pull
 ```
 
+For the copy-based install, pull your checkout and re-copy the two files.
+
 ### Uninstall
 
-Remove the `plugin` entry from `opencode.json`.
+Remove `~/.config/opencode/plugins/i-have-adhd.js`. For the copy-based install, remove `~/.config/opencode/skills/i-have-adhd/` and `~/.config/opencode/commands/i-have-adhd.md`. For an existing V1 config-based install, remove its `plugin` entry.
 
 ### Always-on (optional)
+
+Requires the plugin. The flag adds the complete ruleset to the system prompt on every turn:
 
 ```bash
 touch ~/.config/opencode/.i-have-adhd-always
 ```
 
-While the flag exists, the plugin appends the full ruleset to the system prompt every turn — the OpenCode equivalent of the Claude Code `SessionStart` hook. `stop adhd mode` or `normal mode` disables it for the current session; delete the flag to turn always-on off for good:
+`stop adhd mode` or `normal mode` asks the agent to return to its normal style for the current session. Delete the flag to stop automatic injection:
 
 ```bash
 rm ~/.config/opencode/.i-have-adhd-always
 ```
 
-</details>
+If `XDG_CONFIG_HOME` is set, replace `~/.config` in these paths with that directory.
 
+</details>
 
 <details>
 <summary><strong>Pi</strong></summary>
@@ -728,10 +869,12 @@ The reader has ADHD. Shape every response so it can be acted on:
 6. Give time estimates in concrete units, never "a bit".
 7. After a change, show what now works.
 8. Errors: state location, cause, and fix. No drama.
-9. Cap lists to 5 items.
+9. Cap lists to 5 items per group, most relevant first. This shapes presentation only: never drop relevant items when completeness matters.
 10. No preamble, no recaps, no closers.
 
-Exceptions: explain fully when asked to explain. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question.
+Exceptions: explain fully when asked to explain. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question. If a rule would delete the answer itself (e.g. the reader asks for options), the task wins. If the harness's system prompt requires something these rules ban, the harness wins.
+
+If the reader says "stop adhd mode" or "normal mode", return to your default style for the rest of the session.
 ```
 
 </details>
@@ -798,30 +941,34 @@ The reader has ADHD. Shape every response so it can be acted on:
 6. Give time estimates in concrete units, never "a bit".
 7. After a change, show what now works.
 8. Errors: state location, cause, and fix. No drama.
-9. Cap lists to 5 items.
+9. Cap lists to 5 items per group, most relevant first. This shapes presentation only: never drop relevant items when completeness matters.
 10. No preamble, no recaps, no closers.
 
-Exceptions: explain fully when asked to explain. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question.
+Exceptions: explain fully when asked to explain. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question. If a rule would delete the answer itself (e.g. the reader asks for options), the task wins. If the harness's system prompt requires something these rules ban, the harness wins.
+
+If the reader says "stop adhd mode" or "normal mode", return to your default style for the rest of the session.
 ```
 </details>
 
 
 ## How activation works
 
-1. **Installed, not invoked.** In Claude Code, Qwen Code, and Codex, nothing happens until you invoke the skill explicitly. Claude Code and Qwen Code honor `disable-model-invocation: true` in `SKILL.md`; Codex honors `policy.allow_implicit_invocation: false` in `agents/openai.yaml`. Other harnesses may load every skill's description at startup and activate the skill themselves.
-2. **You invoke it explicitly.** Type `/i-have-adhd` in Claude Code or Qwen Code, or `$i-have-adhd` in Codex. Rules stay on for that session. "stop adhd mode" or "normal mode" turns them off.
+1. **Installed, not invoked.** In Claude Code, Qwen Code, Codex, and Grok, nothing happens until you invoke the skill explicitly. Claude Code, Qwen Code, and Grok honor `disable-model-invocation: true` in `SKILL.md`; Codex honors `policy.allow_implicit_invocation: false` in `agents/openai.yaml`. Other harnesses may load every skill's description at startup and activate the skill themselves.
+2. **You invoke it explicitly.** Type `/i-have-adhd` in Claude Code, Qwen Code, or Grok, or `$i-have-adhd` in Codex. Rules stay on for that session. "stop adhd mode" or "normal mode" turns them off.
 3. **You touch `~/.claude/.i-have-adhd-always`** (Claude Code). A `SessionStart` hook loads the full ruleset from message one, every session.
-4. **You add the always-on snippet above** (other harnesses). Keeps the core rules in your agent's persistent context.
+4. **You add the always-on snippet above** (Grok, Codex, and other harnesses). Grok reads `~/.grok/AGENTS.md` and `~/.grok/rules/*.md`. Keeps the core rules in your agent's persistent context.
 
-In Claude Code, Qwen Code, and Codex, no middle ground: if you did not turn it on, it is off.
+In Claude Code, Qwen Code, Codex, and Grok, no middle ground: if you did not turn it on, it is off.
 
 ## Troubleshooting
 
-**`/i-have-adhd` not in autocomplete.** Restart the agent. The plugin index is read at startup.
+**`/i-have-adhd` not in autocomplete.** Restart the agent. The plugin index is read at startup. On Grok, also run `grok plugin enable i-have-adhd` and confirm the install used `--trust`.
 
-**Always-on flag has no effect.** Update the plugin (`claude plugin marketplace update i-have-adhd`) and restart. Hooks are read at startup, and the flag needs the plugin version that ships `hooks/hooks.json`.
+**Always-on flag has no effect.** Update the plugin (`claude plugin marketplace update i-have-adhd`, then `claude plugin update i-have-adhd@i-have-adhd`) and restart. Hooks are read at startup, and the flag needs the plugin version that ships `hooks/hooks.json`. Grok does not read `~/.claude/.i-have-adhd-always`; put the always-on block in `~/.grok/AGENTS.md` or `~/.grok/rules/i-have-adhd.md`.
 
 **`claude plugin marketplace add` fails.** Use the `owner/repo` form. A local path must point at the repo root, not `.claude-plugin/`.
+
+**`grok plugin install` does nothing visible.** Add `--trust`, then run `grok plugin enable i-have-adhd`, then start a new session. Grok plugins stay off and untrusted until those two steps.
 
 **Installed but replies still preamble.** Open a new session. If it still drifts, tighten the wording in `skills/i-have-adhd/SKILL.md`.
 

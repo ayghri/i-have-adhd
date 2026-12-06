@@ -47,10 +47,12 @@ Người đọc có ADHD. Hãy định dạng mọi phản hồi để họ có 
 6. Ước tính thời gian bằng đơn vị cụ thể, không nói "một chút".
 7. Sau khi thay đổi, hãy cho biết điều gì hiện đã hoạt động.
 8. Với lỗi, nêu vị trí, nguyên nhân và cách sửa một cách khách quan.
-9. Giới hạn danh sách ở 5 mục.
+9. Giới hạn mỗi nhóm trong danh sách ở 5 mục, mục liên quan nhất đứng trước. Quy tắc này chỉ áp dụng cho cách trình bày: không bỏ mục liên quan khi cần đầy đủ.
 10. Không mở đầu, không tóm tắt lại, không lời kết.
 
-Ngoại lệ: giải thích đầy đủ khi được yêu cầu. Xác nhận trước thao tác phá hủy dữ liệu. Sau ba lần sửa thất bại, dừng lại và nêu giả định đáng ngờ. Nếu yêu cầu mơ hồ, hãy hỏi một câu ngắn.
+Ngoại lệ: giải thích đầy đủ khi được yêu cầu. Xác nhận trước thao tác phá hủy dữ liệu. Sau ba lần sửa thất bại, dừng lại và nêu giả định đáng ngờ. Nếu yêu cầu mơ hồ, hãy hỏi một câu ngắn. Nếu một quy tắc làm mất chính câu trả lời (ví dụ người đọc hỏi các lựa chọn), ưu tiên nhiệm vụ. Nếu system prompt của harness yêu cầu điều mà các quy tắc này cấm, ưu tiên harness.
+
+Nếu người đọc nói "stop adhd mode" hoặc "normal mode", hãy quay lại phong cách mặc định trong phần còn lại của phiên.
 ```
 
 </details>
@@ -77,6 +79,7 @@ claude plugin list
 
 ```bash
 claude plugin marketplace update i-have-adhd
+claude plugin update i-have-adhd@i-have-adhd
 ```
 
 ### Gỡ cài đặt
@@ -163,10 +166,12 @@ Người đọc có ADHD. Hãy định dạng mọi phản hồi để họ có 
 6. Ước tính thời gian bằng đơn vị cụ thể, không nói "một chút".
 7. Sau khi thay đổi, hãy cho biết điều gì hiện đã hoạt động.
 8. Với lỗi, nêu vị trí, nguyên nhân và cách sửa một cách khách quan.
-9. Giới hạn danh sách ở 5 mục.
+9. Giới hạn mỗi nhóm trong danh sách ở 5 mục, mục liên quan nhất đứng trước. Quy tắc này chỉ áp dụng cho cách trình bày: không bỏ mục liên quan khi cần đầy đủ.
 10. Không mở đầu, không tóm tắt lại, không lời kết.
 
-Ngoại lệ: giải thích đầy đủ khi được yêu cầu. Xác nhận trước thao tác phá hủy dữ liệu. Sau ba lần sửa thất bại, dừng lại và nêu giả định đáng ngờ. Nếu yêu cầu mơ hồ, hãy hỏi một câu ngắn.
+Ngoại lệ: giải thích đầy đủ khi được yêu cầu. Xác nhận trước thao tác phá hủy dữ liệu. Sau ba lần sửa thất bại, dừng lại và nêu giả định đáng ngờ. Nếu yêu cầu mơ hồ, hãy hỏi một câu ngắn. Nếu một quy tắc làm mất chính câu trả lời (ví dụ người đọc hỏi các lựa chọn), ưu tiên nhiệm vụ. Nếu system prompt của harness yêu cầu điều mà các quy tắc này cấm, ưu tiên harness.
+
+Nếu người đọc nói "stop adhd mode" hoặc "normal mode", hãy quay lại phong cách mặc định trong phần còn lại của phiên.
 ```
 
 </details>
@@ -222,7 +227,7 @@ rm ~/.gemini/commands/i-have-adhd.toml     # command route
 <details>
 <summary><strong>GitHub Copilot (VS Code and Copilot CLI)</strong></summary>
 
-Copilot đọc Agent Skills trực tiếp: cùng một `SKILL.md`, không cần chuyển đổi. Trong dự án, Copilot quét `.github/skills/`, `.claude/skills/`, `.agents/skills/`; trên toàn hệ thống, nó quét `~/.copilot/skills/`, `~/.claude/skills/`, `~/.agents/skills/`.
+Copilot đọc Agent Skills trực tiếp: cùng một `SKILL.md`, không cần chuyển đổi. Trong dự án, Copilot quét `.github/skills/`, `.claude/skills/`, `.agents/skills/`; trên toàn hệ thống, nó quét `~/.copilot/skills/`, `~/.agents/skills/`.
 
 ### Cài đặt
 
@@ -285,10 +290,12 @@ Người đọc có ADHD. Hãy định dạng mọi phản hồi để họ có 
 6. Ước tính thời gian bằng đơn vị cụ thể, không nói "một chút".
 7. Sau khi thay đổi, hãy cho biết điều gì hiện đã hoạt động.
 8. Với lỗi, nêu vị trí, nguyên nhân và cách sửa một cách khách quan.
-9. Giới hạn danh sách ở 5 mục.
+9. Giới hạn mỗi nhóm trong danh sách ở 5 mục, mục liên quan nhất đứng trước. Quy tắc này chỉ áp dụng cho cách trình bày: không bỏ mục liên quan khi cần đầy đủ.
 10. Không mở đầu, không tóm tắt lại, không lời kết.
 
-Ngoại lệ: giải thích đầy đủ khi được yêu cầu. Xác nhận trước thao tác phá hủy dữ liệu. Sau ba lần sửa thất bại, dừng lại và nêu giả định đáng ngờ. Nếu yêu cầu mơ hồ, hãy hỏi một câu ngắn.
+Ngoại lệ: giải thích đầy đủ khi được yêu cầu. Xác nhận trước thao tác phá hủy dữ liệu. Sau ba lần sửa thất bại, dừng lại và nêu giả định đáng ngờ. Nếu yêu cầu mơ hồ, hãy hỏi một câu ngắn. Nếu một quy tắc làm mất chính câu trả lời (ví dụ người đọc hỏi các lựa chọn), ưu tiên nhiệm vụ. Nếu system prompt của harness yêu cầu điều mà các quy tắc này cấm, ưu tiên harness.
+
+Nếu người đọc nói "stop adhd mode" hoặc "normal mode", hãy quay lại phong cách mặc định trong phần còn lại của phiên.
 ```
 
 </details>
@@ -349,10 +356,12 @@ Người đọc có ADHD. Hãy định dạng mọi phản hồi để họ có 
 6. Ước tính thời gian bằng đơn vị cụ thể, không nói "một chút".
 7. Sau khi thay đổi, hãy cho biết điều gì hiện đã hoạt động.
 8. Với lỗi, nêu vị trí, nguyên nhân và cách sửa một cách khách quan.
-9. Giới hạn danh sách ở 5 mục.
+9. Giới hạn mỗi nhóm trong danh sách ở 5 mục, mục liên quan nhất đứng trước. Quy tắc này chỉ áp dụng cho cách trình bày: không bỏ mục liên quan khi cần đầy đủ.
 10. Không mở đầu, không tóm tắt lại, không lời kết.
 
-Ngoại lệ: giải thích đầy đủ khi được yêu cầu. Xác nhận trước thao tác phá hủy dữ liệu. Sau ba lần sửa thất bại, dừng lại và nêu giả định đáng ngờ. Nếu yêu cầu mơ hồ, hãy hỏi một câu ngắn.
+Ngoại lệ: giải thích đầy đủ khi được yêu cầu. Xác nhận trước thao tác phá hủy dữ liệu. Sau ba lần sửa thất bại, dừng lại và nêu giả định đáng ngờ. Nếu yêu cầu mơ hồ, hãy hỏi một câu ngắn. Nếu một quy tắc làm mất chính câu trả lời (ví dụ người đọc hỏi các lựa chọn), ưu tiên nhiệm vụ. Nếu system prompt của harness yêu cầu điều mà các quy tắc này cấm, ưu tiên harness.
+
+Nếu người đọc nói "stop adhd mode" hoặc "normal mode", hãy quay lại phong cách mặc định trong phần còn lại của phiên.
 ```
 
 </details>
@@ -369,11 +378,11 @@ Hãy bắt đầu một phiên Kimi Code, rồi:
 3. Dán `https://github.com/ayghri/i-have-adhd` rồi nhấn Enter.
 4. Chọn **Trust and install**.
 
-Dùng lệnh slash `/skill:i-have-adhd` để gọi skill một cách rõ ràng.
+Dùng lệnh slash `/skill:i-have-adhd:i-have-adhd` để gọi skill một cách rõ ràng.
 
 ### Cập nhật
 
-Trong phiên Kimi Code, chạy `/plugins`, đưa con trỏ đến **I Have ADHD**, rồi nhấn `R`.
+Trong phiên Kimi Code, chạy `/plugins`, đưa con trỏ đến **I Have ADHD**, rồi nhấn `Enter`.
 
 ### Gỡ cài đặt
 
@@ -381,6 +390,71 @@ Trong phiên Kimi Code, chạy `/plugins`, đưa con trỏ đến **I Have ADHD*
 
 </details>
 
+
+<details>
+<summary><strong>OpenCode</strong></summary>
+
+Plugin hỗ trợ OpenCode V1 **từ 1.18.29** và V2. Plugin đăng ký skill, lệnh `/i-have-adhd` và chế độ luôn bật tùy chọn. V1 cũ hơn cần nâng cấp hoặc dùng plugin từ bản phát hành skill trước đó.
+
+### Cài đặt
+
+Để dùng trong mọi dự án:
+
+```bash
+git clone https://github.com/ayghri/i-have-adhd ~/.config/opencode/vendor/i-have-adhd
+mkdir -p ~/.config/opencode/plugins
+cat > ~/.config/opencode/plugins/i-have-adhd.js <<'EOF'
+export { default } from '../vendor/i-have-adhd/.opencode/plugins/i-have-adhd.mjs';
+EOF
+```
+
+Với cài đặt V1 hiện có, giữ mục `plugin` trong `opencode.json`. Nếu chuyển sang tệp nạp ở trên, hãy xóa mục đó.
+
+Mở phiên mới và nhập `/i-have-adhd`. Các quy tắc duy trì đến khi bạn nói `stop adhd mode` hoặc `normal mode`.
+
+#### Chỉ skill và lệnh (không có chế độ luôn bật)
+
+Hoặc sao chép skill và lệnh từ kho mã vào các thư mục toàn cục của OpenCode:
+
+```bash
+mkdir -p ~/.config/opencode/skills/i-have-adhd ~/.config/opencode/commands
+cp skills/i-have-adhd/SKILL.md ~/.config/opencode/skills/i-have-adhd/SKILL.md
+cp .opencode/command/i-have-adhd.md ~/.config/opencode/commands/i-have-adhd.md
+```
+
+### Kiểm tra
+
+Khởi động OpenCode, nhập `/` và xác nhận `i-have-adhd` có trong danh sách lệnh.
+
+### Cập nhật
+
+```bash
+git -C ~/.config/opencode/vendor/i-have-adhd pull
+```
+
+Với cách cài bằng sao chép, cập nhật kho mã rồi sao chép lại hai tệp.
+
+### Gỡ cài đặt
+
+Xóa `~/.config/opencode/plugins/i-have-adhd.js`. Với cách cài bằng sao chép, xóa `~/.config/opencode/skills/i-have-adhd/` và `~/.config/opencode/commands/i-have-adhd.md`. Với cài đặt V1 dùng cấu hình hiện có, xóa mục `plugin` tương ứng.
+
+### Luôn bật (không bắt buộc)
+
+Cần plugin. Khi tạo tệp cờ, toàn bộ quy tắc được thêm vào lời nhắc hệ thống ở mỗi lượt:
+
+```bash
+touch ~/.config/opencode/.i-have-adhd-always
+```
+
+`stop adhd mode` hoặc `normal mode` yêu cầu agent trở lại cách trả lời mặc định trong phiên hiện tại. Xóa tệp cờ để ngừng tự động thêm quy tắc:
+
+```bash
+rm ~/.config/opencode/.i-have-adhd-always
+```
+
+Nếu có đặt `XDG_CONFIG_HOME`, thay `~/.config` trong các đường dẫn này bằng thư mục đó.
+
+</details>
 
 <details>
 <summary><strong>Pi</strong></summary>
@@ -407,7 +481,7 @@ Bật lệnh gạch chéo cho skill trong `settings.json` của Pi:
 { "enableSkillCommands": true }
 ```
 
-Bắt đầu phiên mới và gõ `/skill:i-have-adhd`.
+Bắt đầu phiên mới và gõ `/skill:i-have-adhd:i-have-adhd`.
 
 ### Xác minh
 
@@ -450,10 +524,12 @@ Người đọc có ADHD. Hãy định dạng mọi phản hồi để họ có 
 6. Ước tính thời gian bằng đơn vị cụ thể, không nói "một chút".
 7. Sau khi thay đổi, hãy cho biết điều gì hiện đã hoạt động.
 8. Với lỗi, nêu vị trí, nguyên nhân và cách sửa một cách khách quan.
-9. Giới hạn danh sách ở 5 mục.
+9. Giới hạn mỗi nhóm trong danh sách ở 5 mục, mục liên quan nhất đứng trước. Quy tắc này chỉ áp dụng cho cách trình bày: không bỏ mục liên quan khi cần đầy đủ.
 10. Không mở đầu, không tóm tắt lại, không lời kết.
 
-Ngoại lệ: giải thích đầy đủ khi được yêu cầu. Xác nhận trước thao tác phá hủy dữ liệu. Sau ba lần sửa thất bại, dừng lại và nêu giả định đáng ngờ. Nếu yêu cầu mơ hồ, hãy hỏi một câu ngắn.
+Ngoại lệ: giải thích đầy đủ khi được yêu cầu. Xác nhận trước thao tác phá hủy dữ liệu. Sau ba lần sửa thất bại, dừng lại và nêu giả định đáng ngờ. Nếu yêu cầu mơ hồ, hãy hỏi một câu ngắn. Nếu một quy tắc làm mất chính câu trả lời (ví dụ người đọc hỏi các lựa chọn), ưu tiên nhiệm vụ. Nếu system prompt của harness yêu cầu điều mà các quy tắc này cấm, ưu tiên harness.
+
+Nếu người đọc nói "stop adhd mode" hoặc "normal mode", hãy quay lại phong cách mặc định trong phần còn lại của phiên.
 ```
 
 </details>
@@ -552,16 +628,18 @@ Người đọc có ADHD. Hãy định dạng mọi phản hồi để họ có 
 6. Ước tính thời gian bằng đơn vị cụ thể, không nói "một chút".
 7. Sau khi thay đổi, hãy cho biết điều gì hiện đã hoạt động.
 8. Với lỗi, nêu vị trí, nguyên nhân và cách sửa một cách khách quan.
-9. Giới hạn danh sách ở 5 mục.
+9. Giới hạn mỗi nhóm trong danh sách ở 5 mục, mục liên quan nhất đứng trước. Quy tắc này chỉ áp dụng cho cách trình bày: không bỏ mục liên quan khi cần đầy đủ.
 10. Không mở đầu, không tóm tắt lại, không lời kết.
 
-Ngoại lệ: giải thích đầy đủ khi được yêu cầu. Xác nhận trước thao tác phá hủy dữ liệu. Sau ba lần sửa thất bại, dừng lại và nêu giả định đáng ngờ. Nếu yêu cầu mơ hồ, hãy hỏi một câu ngắn.
+Ngoại lệ: giải thích đầy đủ khi được yêu cầu. Xác nhận trước thao tác phá hủy dữ liệu. Sau ba lần sửa thất bại, dừng lại và nêu giả định đáng ngờ. Nếu yêu cầu mơ hồ, hãy hỏi một câu ngắn. Nếu một quy tắc làm mất chính câu trả lời (ví dụ người đọc hỏi các lựa chọn), ưu tiên nhiệm vụ. Nếu system prompt của harness yêu cầu điều mà các quy tắc này cấm, ưu tiên harness.
+
+Nếu người đọc nói "stop adhd mode" hoặc "normal mode", hãy quay lại phong cách mặc định trong phần còn lại của phiên.
 ```
 
 </details>
 
 <details>
-<summary><strong>Cursor, OpenCode, Amp và mọi môi trường agent-skills khác</strong></summary>
+<summary><strong>Cursor, Amp và mọi môi trường agent-skills khác</strong></summary>
 
 Hoạt động với mọi môi trường đọc Agent Skills. Thay `-a <agent>` bằng agent của bạn.
 
@@ -622,10 +700,12 @@ Người đọc có ADHD. Hãy định dạng mọi phản hồi để họ có 
 6. Ước tính thời gian bằng đơn vị cụ thể, không nói "một chút".
 7. Sau khi thay đổi, hãy cho biết điều gì hiện đã hoạt động.
 8. Với lỗi, nêu vị trí, nguyên nhân và cách sửa một cách khách quan.
-9. Giới hạn danh sách ở 5 mục.
+9. Giới hạn mỗi nhóm trong danh sách ở 5 mục, mục liên quan nhất đứng trước. Quy tắc này chỉ áp dụng cho cách trình bày: không bỏ mục liên quan khi cần đầy đủ.
 10. Không mở đầu, không tóm tắt lại, không lời kết.
 
-Ngoại lệ: giải thích đầy đủ khi được yêu cầu. Xác nhận trước thao tác phá hủy dữ liệu. Sau ba lần sửa thất bại, dừng lại và nêu giả định đáng ngờ. Nếu yêu cầu mơ hồ, hãy hỏi một câu ngắn.
+Ngoại lệ: giải thích đầy đủ khi được yêu cầu. Xác nhận trước thao tác phá hủy dữ liệu. Sau ba lần sửa thất bại, dừng lại và nêu giả định đáng ngờ. Nếu yêu cầu mơ hồ, hãy hỏi một câu ngắn. Nếu một quy tắc làm mất chính câu trả lời (ví dụ người đọc hỏi các lựa chọn), ưu tiên nhiệm vụ. Nếu system prompt của harness yêu cầu điều mà các quy tắc này cấm, ưu tiên harness.
+
+Nếu người đọc nói "stop adhd mode" hoặc "normal mode", hãy quay lại phong cách mặc định trong phần còn lại của phiên.
 ```
 </details>
 
@@ -643,7 +723,7 @@ Trong Claude Code, Qwen Code và Codex không có trạng thái trung gian: nế
 
 **`/i-have-adhd` không có trong tự động hoàn thành.** Khởi động lại agent. Chỉ mục plugin được đọc khi khởi động.
 
-**Cờ luôn bật không có tác dụng.** Cập nhật plugin (`claude plugin marketplace update i-have-adhd`) và khởi động lại. Hook được đọc khi khởi động, và cờ cần phiên bản plugin có `hooks/hooks.json`.
+**Cờ luôn bật không có tác dụng.** Cập nhật plugin (`claude plugin marketplace update i-have-adhd`, sau đó `claude plugin update i-have-adhd@i-have-adhd`) và khởi động lại. Hook được đọc khi khởi động, và cờ cần phiên bản plugin có `hooks/hooks.json`.
 
 **`claude plugin marketplace add` thất bại.** Dùng dạng `owner/repo`. Đường dẫn cục bộ phải trỏ đến thư mục gốc repo, không phải `.claude-plugin/`.
 

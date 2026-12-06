@@ -11,11 +11,19 @@
 <p align="center">
   <a href="../../README.md" title="English" aria-label="English">🇬🇧</a> ·
   <a href="README.zh-CN.md" title="简体中文" aria-label="简体中文">🇨🇳</a> ·
+  <a href="README.es.md" title="Español" aria-label="Español">🇪🇸</a> ·
+  <a href="README.ar.md" title="العربية" aria-label="العربية">🇸🇦</a> ·
+  <a href="README.fr.md" title="Français" aria-label="Français">🇫🇷</a> ·
   <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷</a> ·
+  <a href="README.id.md" title="Bahasa Indonesia" aria-label="Bahasa Indonesia">🇮🇩</a> ·
+  <a href="README.de.md" title="Deutsch" aria-label="Deutsch">🇩🇪</a> ·
   <strong title="日本語" aria-label="日本語">🇯🇵</strong> ·
+  <a href="README.fa.md" title="فارسی" aria-label="فارسی">🇮🇷</a> ·
+  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">🇹🇷</a> ·
   <a href="README.vi.md" title="Tiếng Việt" aria-label="Tiếng Việt">🇻🇳</a> ·
   <a href="README.ko.md" title="한국어" aria-label="한국어">🇰🇷</a> ·
-  <a href="README.th.md" title="ภาษาไทย" aria-label="ภาษาไทย">🇹🇭</a>
+  <a href="README.th.md" title="ภาษาไทย" aria-label="ภาษาไทย">🇹🇭</a> ·
+  <a href="README.my.md" title="မြန်မာ" aria-label="မြန်မာ">🇲🇲</a>
 </p>
 
 ## インストール
@@ -48,7 +56,7 @@ Install the i-have-adhd skill/plugin from https://github.com/ayghri/i-have-adhd,
 
 ## 適用後
 
-> `npm install jsonwebtoken@latest` を実行後、`src/auth.ts:42` を編集する。
+> `src/auth.ts:42` を編集して、トークンの検証処理を更新する。
 >
 > 1. `src/auth.ts` を開く
 > 2. `verifyToken`（42〜58行目）を以下のスニペットに置き換える
@@ -94,6 +102,6 @@ J. Russell Ramsay と Anthony L. Rostain による著書『*The Adult ADHD Tool 
 
 ## ライセンス
 
-MIT
+[MIT](../../LICENSE)
 
 もし1回でも「良い質問ですね！」を読み飛ばすスクロールが減ったなら、Star⭐️をお願いします。

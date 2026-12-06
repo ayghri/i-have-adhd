@@ -11,11 +11,19 @@
 <p align="center">
   <a href="../../README.md" title="English" aria-label="English">🇬🇧</a> ·
   <a href="README.zh-CN.md" title="简体中文" aria-label="简体中文">🇨🇳</a> ·
+  <a href="README.es.md" title="Español" aria-label="Español">🇪🇸</a> ·
+  <a href="README.ar.md" title="العربية" aria-label="العربية">🇸🇦</a> ·
+  <a href="README.fr.md" title="Français" aria-label="Français">🇫🇷</a> ·
   <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷</a> ·
+  <a href="README.id.md" title="Bahasa Indonesia" aria-label="Bahasa Indonesia">🇮🇩</a> ·
+  <a href="README.de.md" title="Deutsch" aria-label="Deutsch">🇩🇪</a> ·
   <a href="README.ja.md" title="日本語" aria-label="日本語">🇯🇵</a> ·
+  <a href="README.fa.md" title="فارسی" aria-label="فارسی">🇮🇷</a> ·
+  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">🇹🇷</a> ·
   <a href="README.vi.md" title="Tiếng Việt" aria-label="Tiếng Việt">🇻🇳</a> ·
   <a href="README.ko.md" title="한국어" aria-label="한국어">🇰🇷</a> ·
-  <strong title="ภาษาไทย" aria-label="ภาษาไทย">🇹🇭</strong>
+  <strong title="ภาษาไทย" aria-label="ภาษาไทย">🇹🇭</strong> ·
+  <a href="README.my.md" title="မြန်မာ" aria-label="မြန်မာ">🇲🇲</a>
 </p>
 
 ## การติดตั้ง
@@ -48,7 +56,7 @@ Install the i-have-adhd skill/plugin from https://github.com/ayghri/i-have-adhd,
 
 ## หลังใช้
 
-> รัน `npm install jsonwebtoken@latest` แล้วแก้ไขไฟล์ `src/auth.ts:42`
+> แก้ไข `src/auth.ts:42` เพื่ออัปเดตการตรวจสอบโทเค็น
 >
 > 1. เปิดไฟล์ `src/auth.ts`
 > 2. แทนที่ฟังก์ชัน `verifyToken` (บรรทัดที่ 42–58) ด้วยโค้ดด้านล่าง
@@ -94,6 +102,6 @@ claude plugin install i-have-adhd@i-have-adhd
 
 ## สัญญาอนุญาต
 
-MIT
+[MIT](../../LICENSE)
 
 กดดาว ⭐ หากมันช่วยให้คุณไม่ต้องเลื่อนผ่านคำว่า “เป็นคำถามที่ดีมาก!” อีกครั้ง

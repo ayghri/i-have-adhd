@@ -11,11 +11,19 @@
 <p align="center">
   <a href="../../README.md" title="English" aria-label="English">🇬🇧</a> ·
   <a href="README.zh-CN.md" title="简体中文" aria-label="简体中文">🇨🇳</a> ·
+  <a href="README.es.md" title="Español" aria-label="Español">🇪🇸</a> ·
+  <a href="README.ar.md" title="العربية" aria-label="العربية">🇸🇦</a> ·
+  <a href="README.fr.md" title="Français" aria-label="Français">🇫🇷</a> ·
   <strong title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷</strong> ·
+  <a href="README.id.md" title="Bahasa Indonesia" aria-label="Bahasa Indonesia">🇮🇩</a> ·
+  <a href="README.de.md" title="Deutsch" aria-label="Deutsch">🇩🇪</a> ·
   <a href="README.ja.md" title="日本語" aria-label="日本語">🇯🇵</a> ·
+  <a href="README.fa.md" title="فارسی" aria-label="فارسی">🇮🇷</a> ·
+  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">🇹🇷</a> ·
   <a href="README.vi.md" title="Tiếng Việt" aria-label="Tiếng Việt">🇻🇳</a> ·
   <a href="README.ko.md" title="한국어" aria-label="한국어">🇰🇷</a> ·
-  <a href="README.th.md" title="ภาษาไทย" aria-label="ภาษาไทย">🇹🇭</a>
+  <a href="README.th.md" title="ภาษาไทย" aria-label="ภาษาไทย">🇹🇭</a> ·
+  <a href="README.my.md" title="မြန်မာ" aria-label="မြန်မာ">🇲🇲</a>
 </p>
 
 
@@ -45,7 +53,7 @@ Uma skill para o seu assistente de código que impede que ele enterre a resposta
 
 ## Depois
 
-> Rode `npm install jsonwebtoken@latest` e depois edite `src/auth.ts:42`.
+> Edite `src/auth.ts:42` para atualizar a validação do token.
 >
 > 1. Abra `src/auth.ts`
 > 2. Substitua `verifyToken` (linhas 42–58) pelo trecho abaixo
@@ -92,6 +100,6 @@ Baseado livremente em *The Adult ADHD Tool Kit*, de J. Russell Ramsay e Anthony 
 
 ## Licença
 
-MIT.
+[MIT](../../LICENSE).
 
 Dê uma ⭐ se isso te poupou de rolar a tela por mais um "Ótima pergunta!"

@@ -1,0 +1,68 @@
+name: Plugin Security Scan
+
+on:
+  pull_request:
+    paths:
+      - plugin.json
+      - package.json
+      - package-lock.json
+      - SECURITY.md
+      - .codexignore
+      - .claude-plugin/**
+      - .codex-plugin/**
+      - .agents/**
+      - .opencode/**
+      - com.github.copilot/**
+      - extensions/**
+      - hooks/**
+      - skills/**
+      - gemini-extension.json
+      - kimi.plugin.json
+      - qwen-extension.json
+      - .github/dependabot.yml
+      - .github/workflows/**
+  push:
+    branches: [main]
+    paths:
+      - plugin.json
+      - package.json
+      - package-lock.json
+      - SECURITY.md
+      - .codexignore
+      - .claude-plugin/**
+      - .codex-plugin/**
+      - .agents/**
+      - .opencode/**
+      - com.github.copilot/**
+      - extensions/**
+      - hooks/**
+      - skills/**
+      - gemini-extension.json
+      - kimi.plugin.json
+      - qwen-extension.json
+      - .github/dependabot.yml
+      - .github/workflows/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-security-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashgraph-online/ai-plugin-scanner-action@6ed3f34b07bbd674da934c532cc7473ab6365d29 # v1.2.821
+        with:
+          plugin_dir: "."
+          min_score: 95
+          fail_on_severity: high
+          pr_comment: off
+          publish_hint: false

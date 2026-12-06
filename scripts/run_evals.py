@@ -4,6 +4,7 @@
 import argparse
 from contextlib import contextmanager
 import json
+import math
 import shlex
 import subprocess
 import sys
@@ -186,6 +187,115 @@ def summarize_scores(scores: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def summarize_usage(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for index, row in enumerate(rows, start=1):
+        for field in ("case_id", "runner", "condition"):
+            if not isinstance(row.get(field), str) or not row[field]:
+                raise ValueError(f"Response {index}: {field} must be a non-empty string")
+        if row["condition"] not in CONDITIONS:
+            raise ValueError(f"Response {index}: unsupported condition")
+        if type(row.get("trial")) is not int or row["trial"] < 1:
+            raise ValueError(f"Response {index}: trial must be a positive integer")
+        if not isinstance(row.get("response"), str):
+            raise ValueError(f"Response {index}: response must be a string")
+        cost = row.get("cost_usd")
+        if cost is not None and (
+            type(cost) not in (int, float) or cost < 0 or not math.isfinite(cost)
+        ):
+            raise ValueError(f"Response {index}: cost_usd must be finite and non-negative")
+        model = row.get("model")
+        if model is not None and (not isinstance(model, str) or not model.strip()):
+            raise ValueError(f"Response {index}: model must be a non-empty string")
+        grouped[row["condition"]].append(row)
+    if "baseline" not in grouped or "candidate" not in grouped:
+        raise ValueError("Responses must include baseline and candidate conditions")
+
+    runners = {row["runner"] for row in rows}
+    if len(runners) > 1:
+        names = ", ".join(sorted(str(runner) for runner in runners))
+        raise ValueError(f"Responses must use the same runner; found: {names}")
+    models = {row.get("model") for row in rows}
+    if len(models) > 1:
+        raise ValueError("Responses must report the same model on every row, or omit it on all rows")
+    _check_pairing(grouped)
+
+    conditions: dict[str, dict[str, Any]] = {}
+    for condition, condition_rows in sorted(grouped.items()):
+        tokens = [_usage_tokens(row.get("usage", {})) for row in condition_rows]
+        input_counts = [counts[0] for counts in tokens]
+        output_counts = [counts[1] for counts in tokens]
+        input_total = _reported_token_total(input_counts)
+        output_total = _reported_token_total(output_counts)
+        response_chars = sum(len(row["response"]) for row in condition_rows)
+        reported_costs = [row.get("cost_usd") for row in condition_rows]
+        unreported_costs = sum(cost is None for cost in reported_costs)
+        cost_total = (
+            None
+            if unreported_costs
+            else sum(float(cost) for cost in reported_costs)
+        )
+        if cost_total is not None and not math.isfinite(cost_total):
+            raise ValueError(f"{condition}: cost total is not finite")
+        summary = {
+            "rows": len(condition_rows),
+            "input_tokens": input_total,
+            "mean_input_tokens": (
+                None if input_total is None else input_total / len(condition_rows)
+            ),
+            "output_tokens": output_total,
+            "mean_output_tokens": (
+                None if output_total is None else output_total / len(condition_rows)
+            ),
+            "cost_usd": cost_total,
+            "response_chars": response_chars,
+            "mean_response_chars": response_chars / len(condition_rows),
+        }
+        if unreported_costs:
+            summary["cost_usd_unreported_rows"] = unreported_costs
+        conditions[condition] = summary
+
+    baseline = conditions["baseline"]
+    deltas: dict[str, dict[str, Any]] = {}
+    for condition, summary in sorted(conditions.items()):
+        if condition == "baseline":
+            continue
+        deltas[condition] = {}
+        for metric in ("input_tokens", "output_tokens", "cost_usd", "mean_response_chars"):
+            delta = _difference(summary[metric], baseline[metric])
+            deltas[condition][metric] = delta
+            deltas[condition][f"{metric}_pct"] = _percent_change(delta, baseline[metric])
+
+    return {
+        "runner": next(iter(runners)),
+        "model": next(iter(models)),
+        "conditions": conditions,
+        "delta": deltas,
+    }
+
+
+def _reported_token_total(values: list[int | None]) -> int | None:
+    if any(value is None for value in values):
+        return None
+    return sum(value for value in values if value is not None)
+
+
+def _difference(
+    value: int | float | None, baseline: int | float | None
+) -> int | float | None:
+    if value is None or baseline is None:
+        return None
+    return value - baseline
+
+
+def _percent_change(
+    delta: int | float | None, baseline: int | float | None
+) -> float | None:
+    if delta is None or baseline in (None, 0):
+        return None
+    return delta / baseline * 100
+
+
 def _strip_frontmatter(text: str) -> str:
     """Drop a leading YAML frontmatter block, mirroring hooks/always-on.sh.
 
@@ -242,6 +352,30 @@ def _parse_response(
     raise ValueError(f"Unsupported response format: {response_format}")
 
 
+_INPUT_TOKEN_KEYS = (
+    "input_tokens",
+    "cache_creation_input_tokens",
+    "cache_read_input_tokens",
+)
+
+
+def _usage_tokens(usage: Optional[dict[str, Any]]) -> tuple[int | None, int | None]:
+    """Return (input, output) token counts, or None where they were not reported."""
+    if usage is None:
+        return None, None
+    if not isinstance(usage, dict):
+        raise ValueError("usage must be an object or null")
+    for key in (*_INPUT_TOKEN_KEYS, "cached_input_tokens", "output_tokens"):
+        value = usage.get(key)
+        if value is not None and (type(value) is not int or value < 0):
+            raise ValueError(f"{key} must be a non-negative integer or null")
+    # Claude cache counts are additional input; Codex cached_input_tokens is a subset.
+    input_values = [usage.get("input_tokens")] + [
+        usage.get(key, 0) for key in _INPUT_TOKEN_KEYS[1:]
+    ]
+    return _reported_token_total(input_values), usage.get("output_tokens")
+
+
 def run_evaluations(args: argparse.Namespace) -> int:
     cases = load_cases(args.cases)
     errors = validate_cases(cases)
@@ -254,21 +388,32 @@ def run_evaluations(args: argparse.Namespace) -> int:
     runner = config[args.runner]
     command = list(runner["command"])
     response_format = runner.get("response_format", "text")
-    if response_format != "claude-json" and not args.allow_unmetered:
-        raise RuntimeError(
-            f"The {response_format!r} response format never reports dollar cost; rerun with "
-            "--allow-unmetered only when the provider has a separate hard spending cap."
-        )
-    reported_cost = 0.0
+    budget_was_explicit = args.budget_usd is not None
+    budget_usd = 25.0 if args.budget_usd is None else args.budget_usd
+    if response_format != "claude-json":
+        if not args.allow_unmetered:
+            raise RuntimeError(
+                f"The {response_format!r} response format never reports dollar cost; rerun with "
+                "--allow-unmetered only when the provider has a separate hard spending cap."
+            )
+        if budget_was_explicit:
+            raise RuntimeError(
+                "--budget-usd cannot be enforced for an unmetered runner; remove it and rely on "
+                "the provider's hard spending cap when using --allow-unmetered."
+            )
     prior_rows = read_jsonl(args.output) if args.output.exists() else []
     done = completed_keys(prior_rows)
-    reported_cost = sum(
-        float(row.get("cost_usd") or 0)
+    relevant_prior_rows = [
+        row
         for row in prior_rows
         if row.get("condition") == args.condition and row.get("runner") == args.runner
+    ]
+    reported_cost = sum(float(row.get("cost_usd") or 0) for row in relevant_prior_rows)
+    cost_reporting_available = response_format == "claude-json" and all(
+        row.get("cost_usd") is not None for row in relevant_prior_rows
     )
 
-    if args.budget_usd <= 0 or args.budget_usd > 25:
+    if budget_usd <= 0 or budget_usd > 25:
         raise ValueError("--budget-usd must be greater than 0 and no more than 25")
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -281,7 +426,7 @@ def run_evaluations(args: argparse.Namespace) -> int:
                 if key in done:
                     print(f"skip completed {args.condition} trial {trial}: {case['id']}")
                     continue
-                remaining = args.budget_usd - reported_cost
+                remaining = budget_usd - reported_cost
                 if remaining <= 0:
                     print("Budget exhausted; stopping.", file=sys.stderr)
                     return 2
@@ -319,11 +464,18 @@ def run_evaluations(args: argparse.Namespace) -> int:
                         f"({shlex.join(invocation[:-1])}):\n{detail}"
                     )
                 text, usage, cost = _parse_response(completed.stdout, response_format)
-                if cost is None and not args.allow_unmetered:
-                    raise RuntimeError(
-                        "Runner did not report dollar cost; rerun with --allow-unmetered only when "
-                        "the provider has a separate hard spending cap."
-                    )
+                if cost is None:
+                    cost_reporting_available = False
+                    if not args.allow_unmetered:
+                        raise RuntimeError(
+                            "Runner did not report dollar cost; rerun with --allow-unmetered only when "
+                            "the provider has a separate hard spending cap."
+                        )
+                    if budget_was_explicit:
+                        raise RuntimeError(
+                            "--budget-usd cannot be enforced because the runner did not report dollar "
+                            "cost; rerun without --budget-usd and rely on a provider hard spending cap."
+                        )
                 reported_cost += float(cost or 0)
                 row = {
                     "case_id": case["id"],
@@ -337,7 +489,10 @@ def run_evaluations(args: argparse.Namespace) -> int:
                 destination.write(json.dumps(row, ensure_ascii=False) + "\n")
                 destination.flush()
                 print(f"{args.condition} trial {trial}: {case['id']}")
-    print(f"Reported cost: ${reported_cost:.4f}")
+    if cost_reporting_available:
+        print(f"Reported cost: ${reported_cost:.4f}")
+    else:
+        print("Reported cost: unavailable (runner did not report dollar cost)")
     return 0
 
 
@@ -356,6 +511,11 @@ def _build_parser() -> argparse.ArgumentParser:
     score = subparsers.add_parser("score", help="Aggregate manually judged score rows")
     score.add_argument("scores", type=Path)
 
+    measure = subparsers.add_parser(
+        "measure", help="Aggregate token and cost usage from recorded responses"
+    )
+    measure.add_argument("responses", type=Path)
+
     run = subparsers.add_parser("run", help="Run one evaluation condition")
     run.add_argument("--cases", type=Path, default=DEFAULT_CASES)
     run.add_argument("--runner-config", type=Path, default=ROOT / "evals" / "runners.example.json")
@@ -365,7 +525,7 @@ def _build_parser() -> argparse.ArgumentParser:
     run.add_argument("--case", action="append")
     run.add_argument("--trials", type=int, default=3)
     run.add_argument("--retries", type=int, default=2)
-    run.add_argument("--budget-usd", type=float, default=25.0)
+    run.add_argument("--budget-usd", type=float, default=None)
     run.add_argument("--allow-unmetered", action="store_true")
     run.add_argument("--output", type=Path, required=True)
     run.set_defaults(handler=run_evaluations)
@@ -400,6 +560,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 0
     if args.command == "score":
         print(json.dumps(summarize_scores(read_jsonl(args.scores)), indent=2))
+        return 0
+    if args.command == "measure":
+        print(json.dumps(summarize_usage(read_jsonl(args.responses)), indent=2, allow_nan=False))
         return 0
     parser.error("unknown command")
     return 2
