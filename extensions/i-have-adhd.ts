@@ -39,6 +39,13 @@ type AdhdConfig = {
   hideStatus?: boolean;
 };
 
+type OmpSessionSwitchAPI = {
+  on(
+    event: "session_switch",
+    handler: (event: unknown, ctx: ExtensionContext) => Promise<void>,
+  ): unknown;
+};
+
 function loadConfig(): AdhdConfig {
   try {
     return JSON.parse(
@@ -78,10 +85,12 @@ function loadRules(): string {
   return rules;
 }
 
-function getSavedState(ctx: ExtensionContext): boolean | undefined {
+async function getSavedState(
+  ctx: ExtensionContext,
+): Promise<boolean | undefined> {
   let savedState: boolean | undefined;
 
-  for (const entry of ctx.sessionManager.getBranch()) {
+  for (const entry of await ctx.sessionManager.getBranch()) {
     if (entry.type !== "custom" || entry.customType !== STATE_ENTRY_TYPE) {
       continue;
     }
@@ -102,9 +111,9 @@ function getSavedState(ctx: ExtensionContext): boolean | undefined {
  * ruleset, and compaction drops summarized entries so the ruleset has to be
  * injected again.
  */
-function rulesAreInContext(ctx: ExtensionContext): boolean {
+async function rulesAreInContext(ctx: ExtensionContext): Promise<boolean> {
   return latestMarkerIsActive(
-    contextMessages(ctx.sessionManager),
+    await contextMessages(ctx.sessionManager),
     RULES_MESSAGE_TYPE,
     DISABLED_MESSAGE_TYPE,
   );
@@ -122,8 +131,11 @@ export default function iHaveAdhdExtension(pi: ExtensionAPI) {
       return;
     }
 
-    const dot = ctx.ui.theme.fg("success", "●");
-    const label = ctx.ui.theme.fg("accent", "ADHD ON");
+    // ctx.ui.theme is undefined outside interactive mode (RPC/print web-ui
+    // path) — fall back to plain text so session_start never throws.
+    const theme = ctx.ui.theme as unknown as { fg?: (c: string, t: string) => string } | undefined;
+    const dot = theme?.fg?.("success", "●") ?? "●";
+    const label = theme?.fg?.("accent", "ADHD ON") ?? "ADHD ON";
     ctx.ui.setStatus(STATUS_KEY, `${dot} ${label}`);
   };
 
@@ -131,8 +143,8 @@ export default function iHaveAdhdExtension(pi: ExtensionAPI) {
    * Keep the conversation in sync with the current mode, the way the Claude Code
    * SessionStart hook does: inject the ruleset once, never per request.
    */
-  const syncContext = (ctx: ExtensionContext): void => {
-    const injected = rulesAreInContext(ctx);
+  const syncContext = async (ctx: ExtensionContext): Promise<void> => {
+    const injected = await rulesAreInContext(ctx);
 
     if (enabled && !injected) {
       pi.sendMessage(
@@ -158,8 +170,8 @@ export default function iHaveAdhdExtension(pi: ExtensionAPI) {
     }
   };
 
-  const restoreState = (ctx: ExtensionContext): void => {
-    const savedState = getSavedState(ctx);
+  const restoreState = async (ctx: ExtensionContext): Promise<void> => {
+    const savedState = await getSavedState(ctx);
     const enabledByDefault =
       pi.getFlag("adhd") === true ||
       config.alwaysOn === true ||
@@ -167,14 +179,17 @@ export default function iHaveAdhdExtension(pi: ExtensionAPI) {
 
     enabled = savedState ?? enabledByDefault;
     updateStatus(ctx);
-    syncContext(ctx);
+    await syncContext(ctx);
   };
 
-  const setEnabled = (nextEnabled: boolean, ctx: ExtensionContext): void => {
+  const setEnabled = async (
+    nextEnabled: boolean,
+    ctx: ExtensionContext,
+  ): Promise<void> => {
     enabled = nextEnabled;
     pi.appendEntry(STATE_ENTRY_TYPE, { enabled } satisfies AdhdModeState);
     updateStatus(ctx);
-    syncContext(ctx);
+    await syncContext(ctx);
     ctx.ui.notify(`ADHD mode ${enabled ? "enabled" : "disabled"}`, "info");
   };
 
@@ -190,17 +205,17 @@ export default function iHaveAdhdExtension(pi: ExtensionAPI) {
       const argument = args.trim().toLowerCase();
 
       if (argument === "") {
-        setEnabled(!enabled, ctx);
+        await setEnabled(!enabled, ctx);
         return;
       }
 
       if (argument === "on") {
-        setEnabled(true, ctx);
+        await setEnabled(true, ctx);
         return;
       }
 
       if (argument === "off" || argument === "stop") {
-        setEnabled(false, ctx);
+        await setEnabled(false, ctx);
         return;
       }
 
@@ -214,12 +229,12 @@ export default function iHaveAdhdExtension(pi: ExtensionAPI) {
     // Keep the built-in skill command working as an alias without letting Pi
     // expand a second copy of the same rules into the conversation.
     if (input === "/skill:i-have-adhd") {
-      setEnabled(true, ctx);
+      await setEnabled(true, ctx);
       return { action: "handled" };
     }
 
     if (enabled && STOP_PHRASES.has(input)) {
-      setEnabled(false, ctx);
+      await setEnabled(false, ctx);
 
       if (ctx.hasUI) {
         return { action: "handled" };
@@ -234,7 +249,21 @@ export default function iHaveAdhdExtension(pi: ExtensionAPI) {
     return { action: "continue" };
   });
 
-  pi.on("session_start", async (_event, ctx) => restoreState(ctx));
-  pi.on("session_tree", async (_event, ctx) => restoreState(ctx));
-  pi.on("session_compact", async (_event, ctx) => syncContext(ctx));
+  pi.on("session_start", async (_event, ctx) => {
+    await restoreState(ctx);
+  });
+  // OMP emits session_switch instead of session_start for /new, /resume and
+  // /fork. Pi never emits it, and Pi's types do not declare it.
+  (pi as unknown as OmpSessionSwitchAPI).on(
+    "session_switch",
+    async (_event, ctx) => {
+      await restoreState(ctx);
+    },
+  );
+  pi.on("session_tree", async (_event, ctx) => {
+    await restoreState(ctx);
+  });
+  pi.on("session_compact", async (_event, ctx) => {
+    await syncContext(ctx);
+  });
 }
