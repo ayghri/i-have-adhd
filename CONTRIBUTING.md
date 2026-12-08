@@ -18,7 +18,7 @@ The submitting human remains accountable for the full diff. Before submission, r
 
 Use one label from each applicable group:
 
-- **Target:** `Target:Integrations` for a CLI integration, `Target:Evals` for evaluation scripts, `Target:Rules` for skill rules, or `Target:Docs` for documentation and translations.
+- **Target:** `Target:Integrations` for a CLI integration, `Target:Rules` for skill rules, or `Target:Docs` for documentation and translations.
 - **Author:** `Author:Human`, `Author:Hybrid`, or `Author:AI`, matching the authorship category above.
 - **Workflow:** `bug` for defects, `enhancement` for new features, `issue` for general issue tracking, `question` when more information is needed, or `duplicate` when the issue or PR already exists.
 
@@ -51,13 +51,12 @@ Skill changes must stay focused on response structure and usability. Do not add 
 
 Installation, activation, validation, tests, and evaluations must be narrowly scoped and predictable. By default, repository code must not modify files outside the repository or a documented temporary directory, alter user configuration or credentials, publish or send data, require elevated privileges, perform irreversible actions, or leave background processes behind. Intentional writes outside the repository require explicit opt-in, documentation, a specific path, and an easy undo path.
 
-## Hooks, scripts, and evaluations
+## Hooks and scripts
 
 Hooks run in user environments: keep them fast, bounded, fail-safe, opt-in, and free of unnecessary network access. Optional failures must not block agent startup.
 
 Scripts and workflows must validate inputs and paths, avoid shell commands built from untrusted text, use temporary fixtures, avoid secrets and undeclared uploads, and use least privilege. New third-party actions, packages, CLIs, or network calls need a clear justification and data/permission description.
 
-Evaluation code must not execute model output, access production systems or unrelated user files, perform externally visible actions, or create unbounded cost. Provider-backed evaluations need explicit budgets, recorded runner/model/CLI/cases/trials/rubric, and comparable conditions. Unit tests for eval code should use stubs and temporary files without network or paid model calls.
 
 ## Compatibility and breaking changes
 
@@ -65,27 +64,19 @@ Preserve existing installation methods, invocation names, file locations, opt-in
 
 A breaking change requires an issue, migration path, updated documentation, and a compatibility or deprecation plan. Prefer additive, staged changes.
 
-`skills/i-have-adhd/SKILL.md` is canonical. When it changes, synchronize the Cursor copy:
-
-```sh
-cp skills/i-have-adhd/SKILL.md .cursor/skills/i-have-adhd/SKILL.md
-cmp skills/i-have-adhd/SKILL.md .cursor/skills/i-have-adhd/SKILL.md
-```
-
 Review platform-specific manifests and documentation whenever shared names, descriptions, paths, or behavior change.
 
 Keep `.opencode/command/i-have-adhd.md` frontmatter as a JSON object between the `---` delimiters. JSON is valid YAML, so OpenCode's native loader and the global plugin can share the same command metadata without an additional parser dependency.
 
 ## Verification
 
-Run relevant checks and include the commands and results in the PR. For Python and evaluation-harness changes:
+Run relevant checks and include the commands and results in the PR. For Python changes:
 
 ```sh
 python3 -m unittest discover -s tests -v
-python3 scripts/run_evals.py validate
 ```
 
-For behavior changes, add or update representative eval cases when needed, run paired baseline/candidate evaluations under the same conditions, and apply the release gate. For hook or plugin changes, verify loading in an isolated configuration directory. If a check was not run, say so and explain why; never invent results or treat inspection as execution.
+For behavior changes, verify the new behavior against the skill. For hook or plugin changes, verify loading in an isolated configuration directory. If a check was not run, say so and explain why; never invent results or treat inspection as execution.
 
 ## Documentation and checklist
 

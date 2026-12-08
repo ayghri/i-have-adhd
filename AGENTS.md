@@ -31,7 +31,7 @@ Agents may read and reference any GitHub issue or pull request. Commenting has n
 | Shared hooks | `hooks/hooks.json`, `hooks/always-on.*` | Hook declarations and cross-platform always-on behavior. |
 | OpenCode | `.opencode/` | Auto-discovered plugin and command entry points for V1 (1.18.29+) and V2. |
 | Documentation | `README.md`, `INSTALL.md`, `.github/readme/`, `.github/install/` | User-facing overview, installation, and translations. |
-| Verification | `tests/`, `scripts/` | Unit tests, compatibility checks, and evaluation tooling. |
+| Verification | `tests/`, `scripts/` | Unit tests and the Codex plugin load check. |
 | Contribution workflow | `CONTRIBUTING.md`, `.github/pull_request_template.md` | Authorship, labels, safety, review, and PR requirements. |
 
 ## Runtime entry points
@@ -57,9 +57,7 @@ Run only checks relevant to the change, and report exact commands and results:
 
 ```bash
 python3 -m unittest discover -s tests -v
-python3 scripts/run_evals.py validate
-bun scripts/check_context_compat.ts
 claude plugin validate .
 ```
 
-For material behavior changes, also run the applicable isolated runtime test or evaluation and state the runtime, model, cases, trials, rubric, and release-gate result. Before submitting a change, check the diff for unrelated files and run `git diff --check`.
+For material behavior changes, also run the applicable isolated runtime test and state the runtime and result. Before submitting a change, check the diff for unrelated files and run `git diff --check`.

@@ -18,7 +18,7 @@
 
 ## Labels
 
-**Target label:** <!-- Select exactly one: Target:Integrations, Target:Evals, Target:Rules, or Target:Docs. -->
+**Target label:** <!-- Select exactly one: Target:Integrations, Target:Rules, or Target:Docs. -->
 
 **Author label:** <!-- Select exactly one: Author:Human, Author:Hybrid, or Author:AI. -->
 
@@ -27,7 +27,7 @@
 ## Safety and side effects
 
 - [ ] The change does not access or expose secrets, private files, or unrelated user/repository data.
-- [ ] Scripts, hooks, workflows, and evals are bounded and do not create surprising or irreversible side effects.
+- [ ] Scripts, hooks, and workflows are bounded and do not create surprising or irreversible side effects.
 - [ ] No destructive, privileged, production, externally visible, or persistent action occurs without explicit user intent and appropriate safeguards.
 - [ ] Network access, third-party code, permissions, and provider costs are minimized and documented.
 - [ ] Prompt text, examples, and fixtures contain no hidden instructions that weaken safety or expand agent authority.
@@ -51,12 +51,9 @@
 
 <!-- Common checks, when relevant:
 python3 -m unittest discover -s tests -v
-python3 scripts/run_evals.py validate
 -->
 
 - `<command>` — `<result>`
-
-**Behavior evals:** <!-- Required for material skill-behavior changes; include runner/model/cases/trials/rubric and release-gate result. -->
 
 ## Final accountability
 
