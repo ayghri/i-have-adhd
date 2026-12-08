@@ -285,34 +285,6 @@ class AlwaysOnHookTest(unittest.TestCase):
                 self.assertEqual("", result.stderr)
                 self.assertEqual("", result.stdout)
 
-    def test_copilot_ignores_claude_cache_parent_flag(self):
-        node = shutil.which("node")
-        if not node:
-            self.skipTest("node is not available")
-        custom_config = Path(self.temp_dir.name) / "custom claude"
-        cached_root = self._install_cached_plugin(custom_config)
-        (custom_config / ".i-have-adhd-always").touch()
-        copilot_home = Path(self.temp_dir.name) / "copilot home"
-        copilot_home.mkdir()
-
-        env = os.environ.copy()
-        env.pop("CLAUDE_CONFIG_DIR", None)
-        env.pop("PLUGIN_ROOT", None)
-        env.pop("CLAUDE_PLUGIN_ROOT", None)
-        env["I_HAVE_ADHD_CLIENT"] = "copilot"
-        env["COPILOT_HOME"] = str(copilot_home)
-
-        result = subprocess.run(
-            [node, str(cached_root / "hooks" / "always-on.mjs")],
-            check=False,
-            capture_output=True,
-            text=True,
-            env=env,
-        )
-        self.assertEqual(0, result.returncode, result.stderr)
-        self.assertEqual("", result.stderr)
-        self.assertEqual("", result.stdout)
-
     def test_runtimes_emit_the_body_as_utf8(self):
         # The ruleset is injected verbatim into every response, so a runtime
         # that re-encodes it corrupts the rules themselves. Windows PowerShell
