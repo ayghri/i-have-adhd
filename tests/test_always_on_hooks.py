@@ -24,22 +24,6 @@ class AlwaysOnHookTest(unittest.TestCase):
         runtimes = []
         if node := shutil.which("node"):
             runtimes.append(("node", [node, self.plugin_root / "hooks" / "always-on.mjs"]))
-        if sh := shutil.which("sh"):
-            runtimes.append(("sh", [sh, self.plugin_root / "hooks" / "always-on.sh"]))
-        if powershell := shutil.which("pwsh") or shutil.which("powershell"):
-            runtimes.append(
-                (
-                    "powershell",
-                    [
-                        powershell,
-                        "-NoProfile",
-                        "-ExecutionPolicy",
-                        "Bypass",
-                        "-File",
-                        self.plugin_root / "hooks" / "always-on.ps1",
-                    ],
-                )
-            )
         return runtimes
 
     def run_hook(self, command):
@@ -206,22 +190,6 @@ class AlwaysOnHookTest(unittest.TestCase):
         runtimes = []
         if node := shutil.which("node"):
             runtimes.append(("node", [node, plugin_root / "hooks" / "always-on.mjs"]))
-        if sh := shutil.which("sh"):
-            runtimes.append(("sh", [sh, plugin_root / "hooks" / "always-on.sh"]))
-        if powershell := shutil.which("pwsh") or shutil.which("powershell"):
-            runtimes.append(
-                (
-                    "powershell",
-                    [
-                        powershell,
-                        "-NoProfile",
-                        "-ExecutionPolicy",
-                        "Bypass",
-                        "-File",
-                        plugin_root / "hooks" / "always-on.ps1",
-                    ],
-                )
-            )
         return runtimes
 
     def test_runtimes_resolve_config_dir_from_plugin_cache_when_env_scrubbed(self):
@@ -275,9 +243,6 @@ class AlwaysOnHookTest(unittest.TestCase):
         env["USERPROFILE"] = str(fake_home)
 
         for name, command in self._runtimes_for(cached_root):
-            if name == "powershell":
-                # PowerShell resolves UserProfile via the OS profile API rather than $env:USERPROFILE.
-                continue
             with self.subTest(runtime=name):
                 result = subprocess.run(
                     [str(part) for part in command],
@@ -308,8 +273,6 @@ class AlwaysOnHookTest(unittest.TestCase):
         env["USERPROFILE"] = str(fake_home)
 
         for name, command in self._runtimes_for(cached_root):
-            if name == "powershell":
-                continue
             with self.subTest(runtime=name):
                 result = subprocess.run(
                     [str(part) for part in command],

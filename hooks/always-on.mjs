@@ -10,8 +10,7 @@
 // Runs under Node so it works on macOS, Linux, and Windows. The shared
 // launcher of each harness starts this module from the plugin-root
 // environment rather than relying on platform-specific shell expansion for
-// the script path. Native sh and PowerShell implementations remain available
-// as fallbacks.
+// the script path.
 
 import fs from "node:fs";
 import os from "node:os";
