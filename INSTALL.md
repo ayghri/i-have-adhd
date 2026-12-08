@@ -573,6 +573,54 @@ The ADHD rules load automatically at session start. To invoke the skill explicit
 </details>
 
 <details>
+<summary><strong>Kiro CLI</strong></summary>
+
+Kiro CLI discovers skills from `~/.kiro/skills/*/SKILL.md` (global) and `.kiro/skills/*/SKILL.md` (workspace). Clone the repo once, outside your projects, then copy the skill folder to either location.
+
+### Install
+
+```bash
+git clone https://github.com/ayghri/i-have-adhd ~/i-have-adhd
+```
+
+Global (every project):
+
+```bash
+mkdir -p ~/.kiro/skills
+cp -R ~/i-have-adhd/skills/i-have-adhd ~/.kiro/skills/
+```
+
+Workspace (this project only), from the project root:
+
+```bash
+mkdir -p .kiro/skills
+cp -R ~/i-have-adhd/skills/i-have-adhd .kiro/skills/
+```
+
+### Verify
+
+Start a Kiro session and type `/i-have-adhd`. The ruleset applies for the rest of that session. Say "stop adhd mode" or "normal mode" to turn it off.
+
+### Update
+
+Pull, then re-run the copy command that matches your install:
+
+```bash
+git -C ~/i-have-adhd pull --ff-only
+cp -R ~/i-have-adhd/skills/i-have-adhd ~/.kiro/skills/   # global
+cp -R ~/i-have-adhd/skills/i-have-adhd .kiro/skills/     # workspace, from the project root
+```
+
+### Uninstall
+
+```bash
+rm -rf ~/.kiro/skills/i-have-adhd   # global
+rm -rf .kiro/skills/i-have-adhd     # workspace
+```
+
+</details>
+
+<details>
 <summary><strong>OpenCode</strong></summary>
 
 The plugin supports OpenCode V1 **1.18.29+** and V2. It registers the skill and `/i-have-adhd` command, and adds optional always-on mode. Older V1 versions need an upgrade or the plugin from the previous skill release.
