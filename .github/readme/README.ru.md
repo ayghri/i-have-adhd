@@ -10,18 +10,22 @@
 
 
 <p align="center">
-  <a href="../../README.md" title="English" aria-label="English">🇬🇧</a> · <a href="README.es.md" title="Español" aria-label="Español">🇪🇸</a> ·
+  <a href="../../README.md" title="English" aria-label="English">🇬🇧</a> ·
   <a href="README.zh-CN.md" title="简体中文" aria-label="简体中文">🇨🇳</a> ·
-  <a href="README.id.md" title="Bahasa Indonesia" aria-label="Bahasa Indonesia">🇮🇩</a> ·
-  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷</a> ·
-  <a href="README.ja.md" title="日本語" aria-label="日本語">🇯🇵</a> ·
-  <a href="README.vi.md" title="Tiếng Việt" aria-label="Tiếng Việt">🇻🇳</a> ·
-  <a href="README.ko.md" title="한국어" aria-label="한국어">🇰🇷</a> ·
-  <a href="README.fa.md" title="فارسی" aria-label="فارسی">🇮🇷</a> ·
-  <a href="README.th.md" title="ภาษาไทย" aria-label="ภาษาไทย">🇹🇭</a> ·
+  <a href="README.es.md" title="Español" aria-label="Español">🇪🇸</a> ·
   <a href="README.ar.md" title="العربية" aria-label="العربية">🇸🇦</a> ·
   <a href="README.fr.md" title="Français" aria-label="Français">🇫🇷</a> ·
-  <strong title="Русский" aria-label="Русский">🇷🇺</strong>
+  <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷</a> ·
+  <strong title="Русский" aria-label="Русский">🇷🇺</strong> ·
+  <a href="README.id.md" title="Bahasa Indonesia" aria-label="Bahasa Indonesia">🇮🇩</a> ·
+  <a href="README.de.md" title="Deutsch" aria-label="Deutsch">🇩🇪</a> ·
+  <a href="README.ja.md" title="日本語" aria-label="日本語">🇯🇵</a> ·
+  <a href="README.fa.md" title="فارسی" aria-label="فارسی">🇮🇷</a> ·
+  <a href="README.tr.md" title="Türkçe" aria-label="Türkçe">🇹🇷</a> ·
+  <a href="README.vi.md" title="Tiếng Việt" aria-label="Tiếng Việt">🇻🇳</a> ·
+  <a href="README.ko.md" title="한국어" aria-label="한국어">🇰🇷</a> ·
+  <a href="README.th.md" title="ภาษาไทย" aria-label="ภาษาไทย">🇹🇭</a> ·
+  <a href="README.my.md" title="မြန်မာ" aria-label="မြန်မာ">🇲🇲</a>
 </p>
 
 
@@ -34,7 +38,7 @@
 Install the i-have-adhd skill/plugin from https://github.com/ayghri/i-have-adhd, refer to the repo's AGENTS.md for instructions.
 ```
 
-Или 🔗 [ознакомьтесь с инструкциями по установке](../../INSTALL.md).
+Или 🔗 [ознакомьтесь с инструкциями по установке](../install/INSTALL.ru.md).
 
 ## Что это делает
 
@@ -89,7 +93,7 @@ Install the i-have-adhd skill/plugin from https://github.com/ayghri/i-have-adhd,
 ```bash
 claude plugin uninstall i-have-adhd            # сначала удалите версию из upstream:
 claude plugin marketplace remove i-have-adhd   # форк и upstream используют одно имя
-claude plugin marketplace add <ваш-пользователь>/i-have-adhd
+claude plugin marketplace add <your-username>/i-have-adhd
 claude plugin install i-have-adhd@i-have-adhd
 ```
 

@@ -15,6 +15,7 @@
   <a href="README.ar.md" title="العربية" aria-label="العربية">🇸🇦</a> ·
   <a href="README.fr.md" title="Français" aria-label="Français">🇫🇷</a> ·
   <a href="README.pt-BR.md" title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷</a> ·
+  <a href="README.ru.md" title="Русский" aria-label="Русский">🇷🇺</a> ·
   <a href="README.id.md" title="Bahasa Indonesia" aria-label="Bahasa Indonesia">🇮🇩</a> ·
   <a href="README.de.md" title="Deutsch" aria-label="Deutsch">🇩🇪</a> ·
   <a href="README.ja.md" title="日本語" aria-label="日本語">🇯🇵</a> ·
@@ -23,8 +24,7 @@
   <a href="README.vi.md" title="Tiếng Việt" aria-label="Tiếng Việt">🇻🇳</a> ·
   <a href="README.ko.md" title="한국어" aria-label="한국어">🇰🇷</a> ·
   <strong title="ภาษาไทย" aria-label="ภาษาไทย">🇹🇭</strong> ·
-  <a href="README.my.md" title="မြန်မာ" aria-label="မြန်မာ">🇲🇲</a> ·
-  <a href="README.ru.md" title="Русский" aria-label="Русский">🇷🇺</a>
+  <a href="README.my.md" title="မြန်မာ" aria-label="မြန်မာ">🇲🇲</a>
 </p>
 
 ## การติดตั้ง
