@@ -66,10 +66,18 @@ try {
     )
     .replace(/(?:\r?\n)+$/, "");
 
-  process.stdout.write(
+  const text =
     "ADHD MODE ACTIVE (always-on). The ruleset below applies to every response. " +
-      '"stop adhd mode" turns it off for this session; ' +
-      `delete ${flagPath} to turn always-on off for good.\n\n${body}\n`,
+    '"stop adhd mode" turns it off for this session; ' +
+    `delete ${flagPath} to turn always-on off for good.\n\n${body}\n`;
+
+  // Copilot only consumes a JSON object with additionalContext from a
+  // sessionStart hook and ignores plain stdout; Claude Code and Codex take the
+  // plain text as context.
+  process.stdout.write(
+    process.env.I_HAVE_ADHD_CLIENT === "copilot"
+      ? `${JSON.stringify({ additionalContext: text })}\n`
+      : text,
   );
 } catch {
   // Never block session start.

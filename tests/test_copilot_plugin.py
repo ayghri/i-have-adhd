@@ -136,11 +136,15 @@ class CopilotAlwaysOnHookTest(unittest.TestCase):
         result = self.run_hook()
         self.assertEqual(0, result.returncode)
         self.assertEqual("", result.stderr)
-        normalized = self.normalize(result.stdout)
-        self.assertIn("ADHD MODE ACTIVE", normalized)
+        # Copilot ignores plain stdout from sessionStart: the ruleset must
+        # arrive as the additionalContext field of one JSON object.
+        payload = json.loads(result.stdout)
+        self.assertEqual(["additionalContext"], list(payload))
+        context = self.normalize(payload["additionalContext"])
+        self.assertIn("ADHD MODE ACTIVE", context)
         # Frontmatter must be stripped from the injected skill body.
-        self.assertNotIn("name:", normalized)
-        self.assertIn(str(self.copilot_home).replace("\\", "/"), normalized)
+        self.assertNotIn("name:", context)
+        self.assertIn(str(self.copilot_home).replace("\\", "/"), context)
 
     def test_ignores_a_claude_opt_in_flag(self):
         # The Claude flag must not activate Copilot sessions, even when the
@@ -168,6 +172,8 @@ class CopilotAlwaysOnHookTest(unittest.TestCase):
         )
         self.assertEqual(0, result.returncode)
         self.assertIn("ADHD MODE ACTIVE", self.normalize(result.stdout))
+        # Claude Code takes plain text, only Copilot gets the JSON wrapper.
+        self.assertFalse(result.stdout.startswith("{"))
 
     def test_falls_back_to_copilot_home_default(self):
         # With COPILOT_HOME unset the hook uses <home>/.copilot; flagging it
