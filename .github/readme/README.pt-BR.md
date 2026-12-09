@@ -15,6 +15,7 @@
   <a href="README.ar.md" title="العربية" aria-label="العربية">🇸🇦</a> ·
   <a href="README.fr.md" title="Français" aria-label="Français">🇫🇷</a> ·
   <strong title="Português (Brasil)" aria-label="Português (Brasil)">🇧🇷</strong> ·
+  <a href="README.ru.md" title="Русский" aria-label="Русский">🇷🇺</a> ·
   <a href="README.id.md" title="Bahasa Indonesia" aria-label="Bahasa Indonesia">🇮🇩</a> ·
   <a href="README.de.md" title="Deutsch" aria-label="Deutsch">🇩🇪</a> ·
   <a href="README.ja.md" title="日本語" aria-label="日本語">🇯🇵</a> ·
