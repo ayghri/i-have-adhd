@@ -443,14 +443,14 @@ class EvaluationHarnessTest(unittest.TestCase):
             tmp_path = Path(tmp)
             marker = tmp_path / "ran"
             runner_config = tmp_path / "runners.json"
-            runner_config.write_text(
+                      runner_config.write_text(
                 json.dumps(
                     {
-                        "stub": {
+                        "pwd": {
                             "command": [
                                 sys.executable,
                                 "-c",
-                                f"from pathlib import Path; Path({str(marker)!r}).touch(); print('hi')",
+                                "import os; print(os.getcwd())",
                             ],
                             "response_format": "text",
                         }
@@ -586,7 +586,16 @@ class EvaluationHarnessTest(unittest.TestCase):
             tmp_path = Path(tmp)
             runner_config = tmp_path / "runners.json"
             runner_config.write_text(
-                json.dumps({"pwd": {"command": ["sh", "-c", "pwd"], "response_format": "text"}})
+                json.dumps({
+    "pwd": {
+        "command": [
+            sys.executable,
+            "-c",
+            "import os; print(os.getcwd())",
+        ],
+        "response_format": "text",
+    }
+})
             )
             output = tmp_path / "out.jsonl"
             args = argparse.Namespace(
