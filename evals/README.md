@@ -67,6 +67,39 @@ and unrecorded failed/retried calls are excluded. Scenario captures currently om
 token usage, and their response length includes transcript JSON and user prompts.
 The command is read-only and makes no model calls.
 
+## Check adherence
+
+Audit recorded responses offline against deterministic structural rules from
+`skills/i-have-adhd/SKILL.md` before spending budget on LLM judging:
+
+```bash
+python3 scripts/check_adherence.py evals/results/responses.jsonl
+python3 scripts/check_adherence.py evals/results/responses.jsonl --format text
+```
+
+The checker strips fenced code blocks and inline code spans before scanning
+prose for seven rules:
+
+- `no_forbidden_opener` (Rule 10 leading preambles)
+- `no_forbidden_closer` (Rule 10 trailing pleasantries)
+- `no_forbidden_recap` (Rule 10 recap intros)
+- `no_emotional_error_filler` (Rule 8 emotional error phrasing)
+- `no_tangent_sidebar` (Rule 4 / Pre-send `"By the way"` sidebars)
+- `no_figurative_idiom` (Pre-send figurative idioms)
+- `list_cap_five` (Rule 9 contiguous bullet or numbered lists exceeding 5 items)
+
+JSON output (the default) reports per-condition `rows`, `turns_checked`,
+`post_stop_turns`, `clean_rows`, `clean_rate`, `total_violations`,
+`violations_by_rule`, `delta` (condition minus `baseline` when present), and
+per-case `violations`. Multi-turn transcripts from `scripts/run_scenario_eval.py`
+are expanded per turn; turns at or after `"stop adhd mode"` or `"normal mode"`
+are recorded separately and excluded from active-mode violation totals.
+
+Pass `--cases evals/cases.jsonl` to apply the long-form list-cap exemption for
+`explanation` and `user-preference` cases, and pass `--strict` to exit `1` if
+`candidate` (or the sole condition in the file) has any violation. The command
+is read-only and makes no model calls.
+
 ## Judge and score
 
 `scripts/judge.py` grades the responses and writes the score rows for you:
