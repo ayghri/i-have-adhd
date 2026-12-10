@@ -179,6 +179,48 @@ The hook only fires when the flag file exists, so installing the plugin changes 
 
 
 <details>
+<summary><strong>Claude (web app)</strong></summary>
+
+Claude's web app supports custom skills. This uploads the canonical `SKILL.md`
+as a Claude skill; it does not install the Claude Code plugin or its
+always-on hook.
+
+### Prerequisites
+
+In Claude, open **Settings → Capabilities** and enable **Code execution and
+file creation**. On Team or Enterprise plans, an owner may need to enable
+Skills and code execution for the organization. If **Create skill** is missing,
+ask the organization owner whether custom skill uploads are allowed.
+
+### Install
+
+1. Download the [canonical `SKILL.md`](https://raw.githubusercontent.com/ayghri/i-have-adhd/main/skills/i-have-adhd/SKILL.md).
+2. Put it in a folder named `i-have-adhd`, then compress that folder to a ZIP.
+   The ZIP must contain `i-have-adhd/SKILL.md` at its top level.
+3. In Claude, open **Customize → Skills**, select **+ → Create skill → Upload a
+   skill**, and choose the ZIP file.
+4. Turn on `i-have-adhd` in your Skills list.
+
+### Verify
+
+Start a chat and ask Claude to use the `i-have-adhd` skill for the conversation.
+For example, ask it to explain how to create an empty Git repository in a new
+folder. Check that the response leads with an action and numbers the steps.
+
+Claude can use enabled skills when relevant; explicitly naming the skill is a
+useful check. This web setup does not use the `/i-have-adhd` Claude Code command
+or the Claude Code `SessionStart` hook.
+
+### Update or remove
+
+To update, delete the old custom skill from **Customize → Skills** and upload a
+ZIP containing the latest canonical `SKILL.md`. To stop using it without
+deleting it, switch it off in your Skills list. To delete it, open its **…**
+menu and choose **Delete**.
+
+</details>
+
+<details>
 <summary><strong>Codex</strong></summary>
 
 ### Install
