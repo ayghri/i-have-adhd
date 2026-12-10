@@ -56,10 +56,11 @@ function loadConfig(): AdhdConfig {
   }
 }
 
+// The block may be empty, so the body between the delimiters is optional.
 function stripFrontmatter(content: string): string {
   return content
     .replace(
-      /^---[^\S\r\n]*\r?\n[\s\S]*?\r?\n---[^\S\r\n]*(?:\r?\n|$)/,
+      /^---[^\S\r\n]*\r?\n(?:[\s\S]*?\r?\n)?---[^\S\r\n]*(?:\r?\n|$)/,
       "",
     )
     .trim();
