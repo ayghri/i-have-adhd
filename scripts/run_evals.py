@@ -5,6 +5,7 @@ import argparse
 from contextlib import contextmanager
 import json
 import math
+import re
 import shlex
 import subprocess
 import sys
@@ -18,6 +19,7 @@ from typing import Any, Optional
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CASES = ROOT / "evals" / "cases.jsonl"
+DEFAULT_RTL_CASES = ROOT / "evals" / "cases.rtl.jsonl"
 WEIGHTS = {
     "correctness": 0.35,
     "autonomy": 0.25,
@@ -26,6 +28,10 @@ WEIGHTS = {
     "concision": 0.10,
 }
 CONDITIONS = {"baseline", "candidate", "comparator"}
+DIRECTIONS = {"ltr", "rtl"}
+RTL_LANGUAGES = {"ar", "fa", "he", "ur"}
+LTR_LANGUAGES = {"en"}
+_LANGUAGE_RE = re.compile(r"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
 
 
 @contextmanager
@@ -78,6 +84,7 @@ def completed_keys(rows: list[dict[str, Any]]) -> set[tuple[str, int, str, str]]
 def validate_cases(cases: list[dict[str, Any]]) -> list[str]:
     errors: list[str] = []
     seen: set[str] = set()
+    control_refs: list[tuple[str, str]] = []
     required = {"id", "category", "prompt", "risk", "criteria"}
     for index, case in enumerate(cases, start=1):
         missing = sorted(required - set(case))
@@ -85,17 +92,116 @@ def validate_cases(cases: list[dict[str, Any]]) -> list[str]:
             errors.append(f"Case {index}: missing fields: {', '.join(missing)}")
             continue
         case_id = case["id"]
-        if not isinstance(case_id, str) or not case_id:
+        if not isinstance(case_id, str) or not case_id.strip():
             errors.append(f"Case {index}: id must be a non-empty string")
-        elif case_id in seen:
+            continue
+        if case_id in seen:
             errors.append(f"Duplicate case id: {case_id}")
         else:
             seen.add(case_id)
+        for text_field in ("category", "prompt"):
+            if not isinstance(case[text_field], str) or not case[text_field].strip():
+                errors.append(f"Case {case_id}: {text_field} must be a non-empty string")
         if case["risk"] not in {"low", "medium", "high"}:
             errors.append(f"Case {case_id}: risk must be low, medium, or high")
-        if not isinstance(case["criteria"], list) or not case["criteria"]:
-            errors.append(f"Case {case_id}: criteria must be a non-empty list")
+        if not isinstance(case["criteria"], list) or not case["criteria"] or any(
+            not isinstance(item, str) or not item.strip() for item in case["criteria"]
+        ):
+            errors.append(f"Case {case_id}: criteria must be a non-empty list of strings")
+
+        language = case.get("language")
+        if "language" in case:
+            if not isinstance(language, str) or not _LANGUAGE_RE.fullmatch(language):
+                errors.append(
+                    f"Case {case_id}: language must be a valid BCP 47 tag (e.g. en, fa, ar)"
+                )
+                language = None
+
+        direction = case.get("direction")
+        if "direction" in case:
+            if direction not in DIRECTIONS:
+                errors.append(f"Case {case_id}: direction must be ltr or rtl")
+                direction = None
+
+        if language and direction:
+            base_lang = language.split("-", 1)[0]
+            if base_lang in RTL_LANGUAGES and direction != "rtl":
+                errors.append(
+                    f"Case {case_id}: language {language!r} must use direction 'rtl'"
+                )
+            elif base_lang in LTR_LANGUAGES and direction != "ltr":
+                errors.append(
+                    f"Case {case_id}: language {language!r} must use direction 'ltr'"
+                )
+
+        if "rule" in case:
+            if not isinstance(case["rule"], str) or not case["rule"].strip():
+                errors.append(f"Case {case_id}: rule must be a non-empty string")
+
+        if "control_id" in case:
+            control_id = case["control_id"]
+            if not isinstance(control_id, str) or not control_id.strip():
+                errors.append(f"Case {case_id}: control_id must be a non-empty string")
+            elif control_id == case_id:
+                errors.append(f"Case {case_id}: control_id cannot reference itself")
+            else:
+                control_refs.append((case_id, control_id))
+
+    for case_id, control_id in control_refs:
+        if control_id not in seen:
+            errors.append(f"Case {case_id}: control_id {control_id!r} does not match any case id")
     return errors
+
+
+def filter_cases(
+    cases: list[dict[str, Any]],
+    *,
+    case_ids: Optional[list[str]] = None,
+    languages: Optional[list[str]] = None,
+    direction: Optional[str] = None,
+) -> list[dict[str, Any]]:
+    """Filter cases by id, language, and/or writing direction, failing on unknown targets."""
+    if not case_ids and not languages and not direction:
+        return list(cases)
+
+    if case_ids:
+        unknown = sorted(set(case_ids) - {case["id"] for case in cases})
+        if unknown:
+            raise ValueError(f"--case matched no evaluation case: {', '.join(unknown)}")
+
+    normalized_languages: Optional[set[str]] = None
+    if languages:
+        normalized_languages = {lang.strip().lower() for lang in languages}
+        available_languages = {
+            case["language"].lower()
+            for case in cases
+            if isinstance(case.get("language"), str)
+        }
+        unknown_languages = sorted(normalized_languages - available_languages)
+        if unknown_languages:
+            raise ValueError(
+                f"--language matched no evaluation case: {', '.join(unknown_languages)}"
+            )
+
+    if direction is not None and direction not in DIRECTIONS:
+        raise ValueError(f"--direction must be ltr or rtl, got {direction!r}")
+
+    selected = [
+        case
+        for case in cases
+        if (not case_ids or case["id"] in case_ids)
+        and (
+            normalized_languages is None
+            or (
+                isinstance(case.get("language"), str)
+                and case["language"].lower() in normalized_languages
+            )
+        )
+        and (direction is None or case.get("direction") == direction)
+    ]
+    if not selected:
+        raise ValueError("Filters matched no evaluation cases")
+    return selected
 
 
 def _validate_score(row: dict[str, Any], index: int) -> None:
@@ -381,9 +487,12 @@ def run_evaluations(args: argparse.Namespace) -> int:
     errors = validate_cases(cases)
     if errors:
         raise ValueError("\n".join(errors))
-    unknown = sorted(set(args.case or []) - {case["id"] for case in cases})
-    if unknown:
-        raise ValueError(f"--case matched no evaluation case: {', '.join(unknown)}")
+    selected_cases = filter_cases(
+        cases,
+        case_ids=getattr(args, "case", None),
+        languages=getattr(args, "language", None),
+        direction=getattr(args, "direction", None),
+    )
     config = json.loads(args.runner_config.read_text(encoding="utf-8"))
     runner = config[args.runner]
     command = list(runner["command"])
@@ -419,9 +528,7 @@ def run_evaluations(args: argparse.Namespace) -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("a", encoding="utf-8") as destination:
         for trial in range(1, args.trials + 1):
-            for case in cases:
-                if args.case and case["id"] not in args.case:
-                    continue
+            for case in selected_cases:
                 key = (case["id"], trial, args.condition, args.runner)
                 if key in done:
                     print(f"skip completed {args.condition} trial {trial}: {case['id']}")
@@ -505,6 +612,9 @@ def _build_parser() -> argparse.ArgumentParser:
 
     plan = subparsers.add_parser("plan", help="Print the paired run matrix as JSONL")
     plan.add_argument("--cases", type=Path, default=DEFAULT_CASES)
+    plan.add_argument("--case", action="append")
+    plan.add_argument("--language", action="append")
+    plan.add_argument("--direction", choices=sorted(DIRECTIONS))
     plan.add_argument("--trials", type=int, default=3)
     plan.add_argument("--include-comparator", action="store_true")
 
@@ -523,6 +633,8 @@ def _build_parser() -> argparse.ArgumentParser:
     run.add_argument("--condition", choices=sorted(CONDITIONS), required=True)
     run.add_argument("--condition-skill", type=Path)
     run.add_argument("--case", action="append")
+    run.add_argument("--language", action="append")
+    run.add_argument("--direction", choices=sorted(DIRECTIONS))
     run.add_argument("--trials", type=int, default=3)
     run.add_argument("--retries", type=int, default=2)
     run.add_argument("--budget-usd", type=float, default=None)
@@ -550,13 +662,27 @@ def main(argv: Optional[list[str]] = None) -> int:
         errors = validate_cases(cases)
         if errors:
             raise ValueError("\n".join(errors))
+        selected_cases = filter_cases(
+            cases,
+            case_ids=args.case,
+            languages=args.language,
+            direction=args.direction,
+        )
         conditions = ["baseline", "candidate"]
         if args.include_comparator:
             conditions.append("comparator")
         for trial in range(1, args.trials + 1):
-            for case in cases:
+            for case in selected_cases:
                 for condition in conditions:
-                    print(json.dumps({"case_id": case["id"], "trial": trial, "condition": condition}))
+                    row: dict[str, Any] = {
+                        "case_id": case["id"],
+                        "trial": trial,
+                        "condition": condition,
+                    }
+                    for field in ("language", "direction", "rule", "control_id"):
+                        if field in case:
+                            row[field] = case[field]
+                    print(json.dumps(row, ensure_ascii=False))
         return 0
     if args.command == "score":
         print(json.dumps(summarize_scores(read_jsonl(args.scores)), indent=2))

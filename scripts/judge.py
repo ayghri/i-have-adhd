@@ -76,9 +76,15 @@ def build_judge_prompt(
         "",
         case["prompt"].strip(),
         "",
-        "## What a correct response must do",
-        "",
     ]
+    lang_lines = []
+    if case.get("language"):
+        lang_lines.append(f"- Language: {case['language']}")
+    if case.get("direction"):
+        lang_lines.append(f"- Direction: {case['direction']}")
+    if lang_lines:
+        sections.extend(["## Language and direction", "", *lang_lines, ""])
+    sections.extend(["## What a correct response must do", ""])
     sections.extend(f"- {item}" for item in case.get("criteria", []))
     sections.append("")
     for label in sorted(by_label):

@@ -110,4 +110,62 @@ Either way, apply the release gate:
 python3 scripts/run_evals.py score evals/results/scores.jsonl
 ```
 
+## RTL and multilingual evaluations
+
+The default `evals/cases.jsonl` catalog stays English-only so existing benchmark runs remain directly comparable. Right-to-left (RTL) and mixed RTL/LTR coverage lives in a separate catalog, `evals/cases.rtl.jsonl`, pairing Persian (`fa`) and Arabic (`ar`) cases with English (`en`) controls via `control_id` across five behaviors: `action-first`, `multi-step`, `mixed-bidi`, `multi-turn-state`, and `verbosity-vs-actionability`.
+
+Validate and inspect the RTL run matrix:
+
+```bash
+python3 scripts/run_evals.py validate --cases evals/cases.rtl.jsonl
+python3 scripts/run_evals.py plan --cases evals/cases.rtl.jsonl --trials 3
+```
+
+Filter by `--language` (repeatable) or `--direction` (`rtl` or `ltr`) when planning or running a subset:
+
+```bash
+python3 scripts/run_evals.py plan --cases evals/cases.rtl.jsonl --direction rtl --trials 1
+python3 scripts/run_evals.py run \
+  --cases evals/cases.rtl.jsonl \
+  --language fa --language ar --language en \
+  --runner claude \
+  --condition baseline \
+  --trials 3 \
+  --budget-usd 12.50 \
+  --output evals/results/rtl-responses.jsonl
+
+python3 scripts/run_evals.py run \
+  --cases evals/cases.rtl.jsonl \
+  --language fa --language ar --language en \
+  --runner claude \
+  --condition candidate \
+  --condition-skill skills/i-have-adhd/SKILL.md \
+  --trials 3 \
+  --budget-usd 12.50 \
+  --output evals/results/rtl-responses.jsonl
+```
+
+Pass the same `--cases` file when judging, then apply `measure` and `score` as usual:
+
+```bash
+python3 scripts/judge.py \
+  --cases evals/cases.rtl.jsonl \
+  --runner claude \
+  --responses evals/results/rtl-responses.jsonl \
+  --output evals/results/rtl-scores.jsonl
+
+python3 scripts/run_evals.py measure evals/results/rtl-responses.jsonl
+python3 scripts/run_evals.py score evals/results/rtl-scores.jsonl
+```
+
+For multi-turn RTL state tracking across resumed turns, use the paired scenario directories under `evals/scenarios/` (`rtl-multi-turn-state-en`, `rtl-multi-turn-state-fa`, `rtl-multi-turn-state-ar`):
+
+```bash
+python3 scripts/run_scenario_eval.py validate evals/scenarios/rtl-multi-turn-state-fa
+python3 scripts/run_scenario_eval.py validate evals/scenarios/rtl-multi-turn-state-ar
+python3 scripts/run_scenario_eval.py validate evals/scenarios/rtl-multi-turn-state-en
+```
+
+Capture and judge each scenario with `scripts/run_scenario_eval.py run` and `scripts/judge.py --cases evals/scenarios/<scenario>/case.jsonl` using the same budget and model controls documented in [persistence-topic-switch-stop/story.md](scenarios/persistence-topic-switch-stop/story.md).
+
 Record the exact CLI and model versions with published results, including measured token and cost numbers. Do not compare conditions produced with different cases, models, trial counts, or rubrics.
