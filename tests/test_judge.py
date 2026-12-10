@@ -110,7 +110,21 @@ class ParseJudgeScoresTest(unittest.TestCase):
             judge.parse_judge_scores(
                 payload, ("direct-answer", 1), {"baseline": "B", "candidate": "A"}
             )
+    def test_non_object_json_response_raises_value_error(self):
+        payload = json.dumps(["A", "B"])
 
+        with self.assertRaisesRegex(ValueError, "JSON object"):
+            judge.parse_judge_scores(
+                payload, ("direct-answer", 1), {"baseline": "B", "candidate": "A"}
+            )
+
+    def test_non_object_verdict_raises_value_error(self):
+        payload = json.dumps({"A": "invalid", "B": self._verdict(4)})
+
+        with self.assertRaisesRegex(ValueError, "verdict.*object"):
+            judge.parse_judge_scores(
+                payload, ("direct-answer", 1), {"baseline": "B", "candidate": "A"}
+            )
 
 class GraderRubricTest(unittest.TestCase):
     def test_only_the_marked_grader_section_is_extracted(self):
