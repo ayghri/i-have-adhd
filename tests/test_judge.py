@@ -317,7 +317,8 @@ class EndToEndTest(unittest.TestCase):
     "if 'casual-message' in prompt "
     "else print(pathlib.Path(sys.argv[1]).read_text())",
     str(good),
-],                          "response_format": "text",
+],
+                          "response_format": "text",
                         }
                     }
                 )
