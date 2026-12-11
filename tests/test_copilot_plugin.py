@@ -189,7 +189,7 @@ class CopilotInstallDocsTest(unittest.TestCase):
     """INSTALL.md documents the plugin route before the skill-only fallback."""
 
     def setUp(self):
-        text = (ROOT / "INSTALL.md").read_text()
+        text = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
         marker = "<summary><strong>GitHub Copilot (VS Code and Copilot CLI)</strong></summary>"
         self.section = text.split(marker, 1)[1].split("</details>", 1)[0]
 

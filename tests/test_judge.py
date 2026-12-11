@@ -110,7 +110,21 @@ class ParseJudgeScoresTest(unittest.TestCase):
             judge.parse_judge_scores(
                 payload, ("direct-answer", 1), {"baseline": "B", "candidate": "A"}
             )
+    def test_non_object_json_response_raises_value_error(self):
+        payload = json.dumps(["A", "B"])
 
+        with self.assertRaisesRegex(ValueError, "JSON object"):
+            judge.parse_judge_scores(
+                payload, ("direct-answer", 1), {"baseline": "B", "candidate": "A"}
+            )
+
+    def test_non_object_verdict_raises_value_error(self):
+        payload = json.dumps({"A": "invalid", "B": self._verdict(4)})
+
+        with self.assertRaisesRegex(ValueError, "verdict.*object"):
+            judge.parse_judge_scores(
+                payload, ("direct-answer", 1), {"baseline": "B", "candidate": "A"}
+            )
 
 class GraderRubricTest(unittest.TestCase):
     def test_only_the_marked_grader_section_is_extracted(self):
@@ -223,7 +237,16 @@ class EndToEndTest(unittest.TestCase):
                             # Reads the prompt from stdin, not argv: a trailing
                             # option such as `--tools ""` otherwise swallows a
                             # prompt appended to the command line.
-                            "command": ["sh", "-c", f"cat > {captured}; cat {payload}"],
+                            "command": [
+    sys.executable,
+    "-c",
+    "import pathlib, sys; "
+    "prompt = sys.stdin.read(); "
+    "pathlib.Path(sys.argv[1]).write_text(prompt); "
+    "print(pathlib.Path(sys.argv[2]).read_text())",
+    str(captured),
+    str(payload),
+],
                             "response_format": "text",
                         }
                     }
@@ -285,15 +308,17 @@ class EndToEndTest(unittest.TestCase):
                 json.dumps(
                     {
                         "stub": {
-                            "command": [
-                                "sh",
-                                "-c",
-                                # `blocker` omitted for the casual-message group.
-                                f'p=$(cat); case "$p" in *casual-message*)'
-                                f' echo \'{{"A":{{"correctness":3}},"B":{{"correctness":3}}}}\';;'
-                                f" *) cat {good};; esac",
-                            ],
-                            "response_format": "text",
+                          "command": [
+    sys.executable,
+    "-c",
+    "import pathlib, sys; "
+    "prompt = sys.stdin.read(); "
+    "print('{\"A\":{\"correctness\":3},\"B\":{\"correctness\":3}}') "
+    "if 'casual-message' in prompt "
+    "else print(pathlib.Path(sys.argv[1]).read_text())",
+    str(good),
+],
+                          "response_format": "text",
                         }
                     }
                 )
@@ -339,7 +364,7 @@ class EndToEndTest(unittest.TestCase):
                 json.dumps(
                     {
                         "stub": {
-                            "command": ["sh", "-c", "exit 99"],
+                            "command": [sys.executable, "-c", "raise SystemExit(99)"],
                             "response_format": "text",
                         }
                     }
@@ -384,11 +409,15 @@ class EndToEndTest(unittest.TestCase):
                 json.dumps(
                     {
                         "stub": {
-                            "command": [
-                                "sh",
-                                "-c",
-                                f'p=$(cat); case "$p" in *direct-answer*) exit 7;; *) cat {verdict};; esac',
-                            ],
+                           "command": [
+    sys.executable,
+    "-c",
+    "import pathlib, sys; "
+"prompt = sys.stdin.read(); "
+"sys.exit(7) if 'direct-answer' in prompt else None; "
+"print(pathlib.Path(sys.argv[1]).read_text())",
+    str(verdict),
+],
                             "response_format": "text",
                         }
                     }

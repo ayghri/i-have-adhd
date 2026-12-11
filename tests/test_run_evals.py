@@ -1,4 +1,4 @@
-import argparse
+﻿import argparse
 from contextlib import redirect_stdout
 import io
 import json
@@ -438,6 +438,7 @@ class EvaluationHarnessTest(unittest.TestCase):
 
             self.assertIn("# No frontmatter here", prompt)
 
+   
     def test_unmetered_runner_is_rejected_before_any_call(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
@@ -450,7 +451,7 @@ class EvaluationHarnessTest(unittest.TestCase):
                             "command": [
                                 sys.executable,
                                 "-c",
-                                f"from pathlib import Path; Path({str(marker)!r}).touch(); print('hi')",
+                                f"from pathlib import Path; Path({str(marker)!r}).touch(); import os; print(os.getcwd())",
                             ],
                             "response_format": "text",
                         }
@@ -586,13 +587,22 @@ class EvaluationHarnessTest(unittest.TestCase):
             tmp_path = Path(tmp)
             runner_config = tmp_path / "runners.json"
             runner_config.write_text(
-                json.dumps({"pwd": {"command": ["sh", "-c", "pwd"], "response_format": "text"}})
+                json.dumps({
+    "stub": {
+        "command": [
+            sys.executable,
+            "-c",
+            "import os; print(os.getcwd())",
+        ],
+        "response_format": "text",
+    }
+})
             )
             output = tmp_path / "out.jsonl"
             args = argparse.Namespace(
                 cases=ROOT / "evals" / "cases.jsonl",
                 runner_config=runner_config,
-                runner="pwd",
+                runner="stub",
                 condition="baseline",
                 condition_skill=None,
                 case=["direct-answer"],
