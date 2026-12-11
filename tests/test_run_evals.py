@@ -1,4 +1,4 @@
-import argparse
+﻿import argparse
 from contextlib import redirect_stdout
 import io
 import json
