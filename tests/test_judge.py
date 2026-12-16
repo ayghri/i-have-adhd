@@ -111,6 +111,26 @@ class ParseJudgeScoresTest(unittest.TestCase):
                 payload, ("direct-answer", 1), {"baseline": "B", "candidate": "A"}
             )
 
+    def test_non_object_verdicts_raise_value_error_not_attribute_error(self):
+        # A judge sometimes replies with a bare value instead of a verdict
+        # object. That must surface as ValueError so the caller's retry/skip
+        # path can absorb it; AttributeError/TypeError would abort the whole
+        # batch (issue #151).
+        labels = {"baseline": "B", "candidate": "A"}
+        non_objects = [
+            json.dumps({"A": 5, "B": 5}),
+            json.dumps({"A": "great", "B": "ok"}),
+            json.dumps({"A": None, "B": None}),
+            json.dumps({"A": [1, 2], "B": [3, 4]}),
+            json.dumps([1, 2, 3]),
+            json.dumps(42),
+            json.dumps(None),
+        ]
+        for payload in non_objects:
+            with self.subTest(payload=payload):
+                with self.assertRaises(ValueError):
+                    judge.parse_judge_scores(payload, ("direct-answer", 1), labels)
+
 
 class GraderRubricTest(unittest.TestCase):
     def test_only_the_marked_grader_section_is_extracted(self):
