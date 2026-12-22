@@ -396,6 +396,93 @@ export default function (pi: ExtensionAPI) {
             entries, _ = client.request("entries-stopped", {"type": "get_entries"})
             assert latest_enabled(entries) is False
 
+            # Punctuated or quoted stop phrases turn the mode off and are handled.
+            for request_id, message in (
+                ("stop-punctuated", "Stop ADHD mode."),
+                ("stop-quoted", '"normal mode"'),
+            ):
+                enabled_again, _ = client.request(
+                    f"{request_id}-on",
+                    {"type": "prompt", "message": "/i-have-adhd on"},
+                )
+                assert enabled_again["success"] is True
+
+                stopped, stop_events = client.request(
+                    request_id,
+                    {"type": "prompt", "message": message},
+                )
+                assert stopped["success"] is True, f"{message!r} was not handled"
+                assert None in status_texts(stop_events), (
+                    f"{message!r} left the ADHD ON status"
+                )
+
+                entries, _ = client.request(
+                    f"{request_id}-entries",
+                    {"type": "get_entries"},
+                )
+                assert latest_enabled(entries) is False, (
+                    f"{message!r} did not turn ADHD mode off"
+                )
+
+            # A stop phrase followed by a task turns the mode off and passes the
+            # message on. The isolated environment has no model credentials, so
+            # a prompt that reaches the model fails instead of being handled.
+            for request_id, message in (
+                ("stop-then-task", "stop adhd mode, and list the files in src"),
+                ("stop-and-task", "Stop ADHD mode and list the files in src"),
+            ):
+                enabled_again, _ = client.request(
+                    f"{request_id}-on",
+                    {"type": "prompt", "message": "/i-have-adhd on"},
+                )
+                assert enabled_again["success"] is True
+
+                stopped, stop_events = client.request(
+                    request_id,
+                    {"type": "prompt", "message": message},
+                )
+                assert stopped["success"] is False, (
+                    f"{message!r} was swallowed instead of passed on"
+                )
+                assert None in status_texts(stop_events), (
+                    f"{message!r} left the ADHD ON status"
+                )
+
+                entries, _ = client.request(
+                    f"{request_id}-entries",
+                    {"type": "get_entries"},
+                )
+                assert latest_enabled(entries) is False, (
+                    f"{message!r} did not turn ADHD mode off"
+                )
+
+            # Messages that only mention a stop phrase leave the mode on.
+            mention_on, _ = client.request(
+                "mention-on",
+                {"type": "prompt", "message": "/i-have-adhd on"},
+            )
+            assert mention_on["success"] is True
+            for request_id, message in (
+                ("mention-question", "How do I get vim back to normal mode?"),
+                ("mention-later", "Thanks. Stop ADHD mode."),
+                ("mention-unknown-suffix", "normal mode?"),
+            ):
+                client.request(request_id, {"type": "prompt", "message": message})
+
+                entries, _ = client.request(
+                    f"{request_id}-entries",
+                    {"type": "get_entries"},
+                )
+                assert latest_enabled(entries) is True, (
+                    f"{message!r} turned ADHD mode off"
+                )
+
+            mention_off, _ = client.request(
+                "mention-off",
+                {"type": "prompt", "message": "/i-have-adhd off"},
+            )
+            assert mention_off["success"] is True
+
             passthrough_probe_flag.touch()
             passthrough, _ = client.request(
                 "disabled-passthrough",

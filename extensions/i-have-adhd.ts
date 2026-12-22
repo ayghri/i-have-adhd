@@ -24,7 +24,10 @@ const RULES_MESSAGE_TYPE = "i-have-adhd-rules";
 const DISABLED_MESSAGE_TYPE = "i-have-adhd-disabled";
 const STATUS_KEY = "i-have-adhd";
 const DISABLE_CONFIRMATION = "ADHD mode disabled.";
-const STOP_PHRASES = new Set(["stop adhd mode", "normal mode"]);
+// A stop phrase on its own, optionally quoted and ending in "." or "!".
+const STOP_MESSAGE = /^["'`]*(?:stop adhd mode|normal mode)["'`.!]*$/;
+// "stop adhd mode" followed by a task: switch off, then pass the message on.
+const STOP_THEN_TASK = /^stop adhd mode(?:[.,;:!]|\s+(?:and|then)\b|\s*\n)/;
 const RULES_HEADER =
   'ADHD MODE ACTIVE. The ruleset below applies to every response until turned off. "stop adhd mode" or "normal mode" turns it off for this session.';
 const DISABLED_NOTICE =
@@ -233,7 +236,7 @@ export default function iHaveAdhdExtension(pi: ExtensionAPI) {
       return { action: "handled" };
     }
 
-    if (enabled && STOP_PHRASES.has(input)) {
+    if (enabled && STOP_MESSAGE.test(input)) {
       await setEnabled(false, ctx);
 
       if (ctx.hasUI) {
@@ -244,6 +247,10 @@ export default function iHaveAdhdExtension(pi: ExtensionAPI) {
         action: "transform",
         text: `Reply with exactly: ${DISABLE_CONFIRMATION}`,
       };
+    }
+
+    if (enabled && STOP_THEN_TASK.test(input)) {
+      await setEnabled(false, ctx);
     }
 
     return { action: "continue" };
