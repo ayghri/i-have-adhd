@@ -413,6 +413,70 @@ export default function (pi: ExtensionAPI) {
         finally:
             client.close()
 
+        # Keep package-loading checks above unchanged. Load the regression
+        # extension exactly once, before the probe that consumes ordinary input.
+        regression_probe = Path(agent_dir, "regression-probe.ts")
+        regression_probe.write_text(
+            """import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+export default function (pi: ExtensionAPI) {
+  pi.on("input", async (event) => {
+    pi.appendEntry("passthrough-probe", { seen: true, text: event.text });
+    return { action: "handled" };
+  });
+}
+""",
+            encoding="utf8",
+        )
+        client = RpcClient(
+            executable,
+            env,
+            "--no-session",
+            "--no-extensions",
+            "-e",
+            str(ROOT / "extensions/i-have-adhd.ts"),
+            "-e",
+            str(regression_probe),
+        )
+        try:
+            for index, (message, expected_enabled) in enumerate([
+                ("stop adhd mode", False),
+                ("Stop ADHD mode.", False),
+                ("stop adhd mode, and list the files in src", False),
+                ('"normal mode!"', False),
+                ("'stop adhd mode'.", False),
+                ("`stop adhd mode`!", False),
+                ("stop adhd mode and list the files in src", False),
+                ("stop adhd mode then list the files in src", False),
+                ("stop adhd mode\nlist the files in src", False),
+                ("how do I get vim back to normal mode?", True),
+                ("normal mode?", True),
+                ('where is "stop adhd mode" handled?', True),
+                ("Thanks. Stop ADHD mode.", True),
+            ]):
+                enabled, _ = client.request(
+                    f"regression-enable-{index}",
+                    {"type": "prompt", "message": "/i-have-adhd on"},
+                )
+                assert enabled["success"] is True
+                response, events = client.request(
+                    f"regression-prompt-{index}",
+                    {"type": "prompt", "message": message},
+                )
+                assert response["success"] is True
+                assert not any(event.get("type") == "agent_start" for event in events)
+                entries, _ = client.request(
+                    f"regression-entries-{index}", {"type": "get_entries"},
+                )
+                assert latest_enabled(entries) is expected_enabled, message
+                if expected_enabled or "list the files" in message:
+                    assert any(
+                        entry.get("customType") == "passthrough-probe"
+                        and entry.get("data", {}).get("text") == message
+                        for entry in entries["data"]["entries"]
+                    ), "Input was not passed through unchanged"
+        finally:
+            client.close()
+
         if args.runtime == "pi":
             Path(agent_dir, ".i-have-adhd-always").touch()
             always_on = RpcClient(
