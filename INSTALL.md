@@ -762,6 +762,8 @@ The footer shows `● ADHD ON` while the mode is active. Run the command again t
 stop adhd mode
 ```
 
+In Pi and OMP, `stop adhd mode` or `normal mode` also works alone with straight quotes, backticks, or a trailing `.` or `!`. A message that starts with `stop adhd mode` can also carry a task right after `,`, `.`, `;`, `:`, or `!`, after `and` or `then`, or on the next line.
+
 Like the Claude Code hook, the extension adds the ruleset to the conversation once instead of rewriting the system prompt on every request, and adds it again after compaction drops it.
 
 The existing Agent Skills command remains available as an alias:
