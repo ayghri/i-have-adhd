@@ -55,7 +55,7 @@ def call_claude(command: list[str], workdir: str, spent: float) -> tuple[str, fl
             f"Claude timed out; call cost unavailable; reported so far: ${spent:.6f}"
         ) from exc
     try:
-        payload = json.loads(result.stdout)
+        payload, _ = json.JSONDecoder().raw_decode(result.stdout.lstrip())
         cost = payload.get("total_cost_usd") if isinstance(payload, dict) else None
         if (
             isinstance(cost, bool)
