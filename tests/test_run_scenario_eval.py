@@ -98,6 +98,23 @@ class ScenarioEvaluationTest(unittest.TestCase):
         self.assertFalse(run_evals.summarize_scores(scores)["release_gate"]["passed"])
 
     @mock.patch("run_scenario_eval.subprocess.run")
+    def test_call_claude_tolerates_a_notice_after_the_json_document(self, run):
+        # The Claude CLI can emit a notice after its JSON result. The
+        # generation harness already accepts that; scenario capture must too.
+        payload = json.dumps({"result": "fixture response", "total_cost_usd": 0.01})
+        run.return_value = subprocess.CompletedProcess(
+            [],
+            0,
+            payload + "\nWarning: no stdin data received in 3s, proceeding without it.\n",
+            "",
+        )
+
+        response, cost = run_scenario_eval.call_claude(["claude"], str(self.root), 0.0)
+
+        self.assertEqual("fixture response", response)
+        self.assertAlmostEqual(0.01, cost)
+
+    @mock.patch("run_scenario_eval.subprocess.run")
     def test_failed_capture_cannot_be_judged_as_complete(self, run):
         for payload, returncode, message in (
             ({"total_cost_usd": 0.12}, 0, "0.130000"),
