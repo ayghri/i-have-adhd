@@ -1,5 +1,6 @@
 import {
   contextMessages,
+  conversationHasStarted,
   latestMarkerIsActive,
 } from "../extensions/context-compat";
 
@@ -110,6 +111,27 @@ async function main(): Promise<void> {
     ),
     "Ordinary messages must not activate the rules",
   );
+
+  assert(
+    !conversationHasStarted([
+      { type: "custom", customType: "state" },
+      { type: "custom_message", customType: ACTIVE },
+      { role: "custom", customType: ACTIVE },
+      { type: "message", message: { role: "bashExecution" } },
+    ]),
+    "Entries that can precede the first run must not start the conversation",
+  );
+
+  for (const entry of [
+    { type: "message", message: { role: "system" } },
+    { role: "user" },
+    { type: "compaction" },
+  ]) {
+    assert(
+      conversationHasStarted([entry]),
+      `A started conversation was not detected: ${JSON.stringify(entry)}`,
+    );
+  }
 
   console.log("Pi/OMP context compatibility checks passed");
 }

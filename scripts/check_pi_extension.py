@@ -201,6 +201,32 @@ def latest_enabled(entries_response: dict[str, Any]) -> bool:
     return states[-1]
 
 
+def context_roles(entries_response: dict[str, Any]) -> list[str]:
+    """List prompt, user, and i-have-adhd messages in session order."""
+    roles = []
+    for entry in entries_response["data"]["entries"]:
+        if entry.get("type") == "message":
+            role = entry["message"]["role"]
+            if role in ("system", "user"):
+                roles.append(role)
+        elif entry.get("type") == "custom_message":
+            roles.append(entry["customType"])
+    return roles
+
+
+def run_stub_prompt(client: RpcClient, request_id: str) -> dict[str, Any]:
+    """Finish one run on the stub model and return the session entries."""
+    response, events = client.request(
+        request_id,
+        {"type": "prompt", "message": "hello"},
+    )
+    assert response["success"] is True, response
+    if not any(event.get("type") == "agent_settled" for event in events):
+        client.events_until(lambda event: event.get("type") == "agent_settled")
+    entries, _ = client.request(f"{request_id}-entries", {"type": "get_entries"})
+    return entries
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Smoke-test the i-have-adhd extension without a model request."
@@ -269,11 +295,53 @@ export default function (pi: ExtensionAPI) {
             encoding="utf8",
         )
 
+        # Answers every prompt locally, so runs need no credentials or network.
+        stub_model = Path(agent_dir, "stub-model.ts")
+        stub_model.write_text(
+            """import { createAssistantMessageEventStream } from "@earendil-works/pi-ai";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+export default function (pi: ExtensionAPI) {
+  pi.registerProvider("stub", {
+    baseUrl: "http://127.0.0.1:9",
+    apiKey: "stub",
+    api: "stub-api",
+    models: [{
+      id: "stub-model", name: "Stub", reasoning: false, input: ["text"],
+      cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+      contextWindow: 100000, maxTokens: 1000,
+    }],
+    streamSimple: (model) => {
+      const stream = createAssistantMessageEventStream();
+      const message = {
+        role: "assistant" as const, content: [{ type: "text" as const, text: "ok" }],
+        api: model.api, provider: model.provider, model: model.id,
+        usage: {
+          input: 1, output: 1, cacheRead: 0, cacheWrite: 0, totalTokens: 2,
+          cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+        },
+        stopReason: "stop" as const, timestamp: Date.now(),
+      };
+      stream.push({ type: "start", partial: message });
+      stream.push({ type: "done", reason: "stop", message });
+      return stream;
+    },
+  });
+}
+""",
+            encoding="utf8",
+        )
+        stub_args = (
+            ["-e", str(stub_model), "--model", "stub/stub-model"]
+            if args.runtime == "pi"
+            else []
+        )
+
         client = RpcClient(
             executable,
             env,
             "--no-session",
             *extension_args,
+            *stub_args,
             "-e",
             str(reload_probe),
             "--adhd",
@@ -320,7 +388,17 @@ export default function (pi: ExtensionAPI) {
             assert "skill:i-have-adhd" in command_names
             assert any("ADHD ON" in (text or "") for text in status_texts(startup_events))
 
+            # Providers read the prompt and initial tools from the first message
+            # only, so nothing may be added before Pi's system message.
             entries, _ = client.request("entries-startup", {"type": "get_entries"})
+            assert context_roles(entries) == [], (
+                "Rules were added before Pi's system message"
+            )
+
+            entries = run_stub_prompt(client, "first-prompt")
+            assert context_roles(entries) == ["system", "user", "i-have-adhd-rules"]
+
+            entries = run_stub_prompt(client, "second-prompt")
             assert message_count(entries, "i-have-adhd-rules") == 1
             assert message_count(entries, "i-have-adhd-disabled") == 0
 
@@ -410,6 +488,28 @@ export default function (pi: ExtensionAPI) {
                 and entry.get("data", {}).get("seen") is True
                 for entry in entries["data"]["entries"]
             ), "Disabled mode swallowed ordinary input"
+
+            # --adhd turns the mode on again in a new session. Toggling before
+            # the first message only decides what the first run adds.
+            for request_id, commands_before, expected in (
+                ("new-session", (), ["system", "user", "i-have-adhd-rules"]),
+                ("new-session-off", ("off",), ["system", "user"]),
+                (
+                    "new-session-off-on",
+                    ("off", "on"),
+                    ["system", "user", "i-have-adhd-rules"],
+                ),
+            ):
+                new_session, _ = client.request(request_id, {"type": "new_session"})
+                assert new_session["success"] is True
+                for argument in commands_before:
+                    toggled, _ = client.request(
+                        f"{request_id}-{argument}",
+                        {"type": "prompt", "message": f"/i-have-adhd {argument}"},
+                    )
+                    assert toggled["success"] is True
+                entries = run_stub_prompt(client, f"{request_id}-prompt")
+                assert context_roles(entries) == expected, request_id
         finally:
             client.close()
 

@@ -2,6 +2,7 @@ export type ContextMessageMarker = Readonly<{
   type?: string;
   role?: string;
   customType?: string;
+  message?: Readonly<{ role?: string }>;
 }>;
 
 type CompatibleSessionManager = {
@@ -40,6 +41,19 @@ export async function contextMessages(
   }
 
   return [];
+}
+
+/**
+ * Whether a run has already added its messages. Entries that can precede the
+ * first run, such as custom messages and shell output, do not count.
+ */
+export function conversationHasStarted(
+  messages: readonly ContextMessageMarker[],
+): boolean {
+  return messages.some((entry) => {
+    const role = entry.message?.role ?? entry.role;
+    return role === "system" || role === "user" || entry.type === "compaction";
+  });
 }
 
 export function latestMarkerIsActive(
