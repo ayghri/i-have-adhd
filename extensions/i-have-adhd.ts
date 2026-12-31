@@ -8,6 +8,7 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import {
   contextMessages,
+  conversationHasStarted,
   latestMarkerIsActive,
 } from "./context-compat";
 
@@ -143,34 +144,49 @@ export default function iHaveAdhdExtension(pi: ExtensionAPI) {
    * Keep the conversation in sync with the current mode, the way the Claude Code
    * SessionStart hook does: inject the ruleset once, never per request.
    */
-  const syncContext = async (ctx: ExtensionContext): Promise<void> => {
+  const pendingContextMessage = async (ctx: ExtensionContext) => {
     const injected = await rulesAreInContext(ctx);
 
     if (enabled && !injected) {
-      pi.sendMessage(
-        {
-          customType: RULES_MESSAGE_TYPE,
-          content: `${RULES_HEADER}\n\n${rules}`,
-          display: false,
-        },
-        { triggerTurn: false },
-      );
-      return;
+      return {
+        customType: RULES_MESSAGE_TYPE,
+        content: `${RULES_HEADER}\n\n${rules}`,
+        display: false,
+      };
     }
 
     if (!enabled && injected) {
-      pi.sendMessage(
-        {
-          customType: DISABLED_MESSAGE_TYPE,
-          content: DISABLED_NOTICE,
-          display: false,
-        },
-        { triggerTurn: false },
-      );
+      return {
+        customType: DISABLED_MESSAGE_TYPE,
+        content: DISABLED_NOTICE,
+        display: false,
+      };
     }
   };
 
-  const restoreState = async (ctx: ExtensionContext): Promise<void> => {
+  const sendContextMessage = async (ctx: ExtensionContext): Promise<void> => {
+    const message = await pendingContextMessage(ctx);
+    if (message) {
+      pi.sendMessage(message, { triggerTurn: false });
+    }
+  };
+
+  /**
+   * Pi writes its system message when the first run starts, and providers read
+   * the prompt and initial tools only from the first message. A message sent
+   * earlier would take that place and make every later tool change miss the
+   * prompt cache, so before_agent_start adds it to the first run instead.
+   */
+  const syncContext = async (ctx: ExtensionContext): Promise<void> => {
+    if (conversationHasStarted(await contextMessages(ctx.sessionManager))) {
+      await sendContextMessage(ctx);
+    }
+  };
+
+  const restoreState = async (
+    ctx: ExtensionContext,
+    sync = syncContext,
+  ): Promise<void> => {
     const savedState = await getSavedState(ctx);
     const enabledByDefault =
       pi.getFlag("adhd") === true ||
@@ -179,7 +195,7 @@ export default function iHaveAdhdExtension(pi: ExtensionAPI) {
 
     enabled = savedState ?? enabledByDefault;
     updateStatus(ctx);
-    await syncContext(ctx);
+    await sync(ctx);
   };
 
   const setEnabled = async (
@@ -257,13 +273,24 @@ export default function iHaveAdhdExtension(pi: ExtensionAPI) {
   (pi as unknown as OmpSessionSwitchAPI).on(
     "session_switch",
     async (_event, ctx) => {
-      await restoreState(ctx);
+      // OMP keeps its system prompt outside the conversation, so order is free.
+      await restoreState(ctx, sendContextMessage);
     },
   );
   pi.on("session_tree", async (_event, ctx) => {
     await restoreState(ctx);
   });
   pi.on("session_compact", async (_event, ctx) => {
-    await syncContext(ctx);
+    await sendContextMessage(ctx);
+  });
+  pi.on("before_agent_start", async (_event, ctx) => {
+    // Once started, the handlers above have already sent any message, and Pi
+    // may still be holding it back until this run begins.
+    if (conversationHasStarted(await contextMessages(ctx.sessionManager))) {
+      return;
+    }
+
+    const message = await pendingContextMessage(ctx);
+    return message && { message };
   });
 }
